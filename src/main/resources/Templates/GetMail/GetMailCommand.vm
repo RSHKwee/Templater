@@ -1,0 +1,5 @@
+#foreach($row in $rows)
+sudo -u $row.get("Subdir") getmail \
+        --rcfile /etc/getmail/$row.get("Subdir")/$row.get("Prefix").conf \
+        --getmaildir /var/lib/getmail/$row.get("Subdir")
+#end		

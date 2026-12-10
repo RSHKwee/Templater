@@ -1,0 +1,11 @@
+#!/bin/bash
+# +=============================================================
+# |    Create mail directories
+# |    Generated for: ${account.email}
+# |    Date: ${timestamp}
+# +-------------------------------------------------------------
+#foreach($row in $rows)
+# $row.get("Subdir") $row.get("Prefix")
+sudo -u vmail mkdir -p /home/mail/vhosts/kwee.cumail.nl/$row.get("Subdir")/$row.get("Prefix")
+sudo -u vmail mkdir -p /home/mail/vhosts/kwee.cumail.nl/$row.get("Subdir")/$row.get("Prefix")/{cur,new,tmp}
+#end

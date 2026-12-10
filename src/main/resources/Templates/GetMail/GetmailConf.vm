@@ -1,0 +1,40 @@
+#foreach($row in $rows)
+[retriever]
+type = $row.get("RetrieverType")
+server = $row.get("RetrieverServer")
+username = $row.get("RetrieverUser")
+password = $row.get("RetrieverPassword")
+port = $row.get("RetrieverPort")
+mailboxes = $row.get("MailBoxs")
+
+[destination]
+type = MDA_lmtp
+host = 127.0.0.1
+port = 24
+override = $row.get("DestinationAdress")
+
+[options]
+delete = false
+read_all = ${ReadAll}
+received = false
+delivered_to = true
+add_header = true
+
+max_messages_per_session = $row.get("NrMails")
+max_message_size = 0
+
+# ============================================
+# Add Spamassassin ClamAV Filters
+# ============================================
+# ClamAV
+[filter-1]
+type = Filter_external
+path = /usr/local/bin/clamdscan-wrapper
+arguments = ()
+
+# Spamassassin
+[filter-2]
+type = Filter_external
+path = /usr/bin/spamc
+arguments = ("-s", "10000")
+#end

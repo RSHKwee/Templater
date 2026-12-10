@@ -1,0 +1,25 @@
+#!/bin/bash
+# +=============================================================
+# |    Set ACL for Folders File
+# |    Generated for: ${account.email}
+# |    Date: ${timestamp}
+# +-------------------------------------------------------------
+#
+# Dit script zet Dovecot ACLs voor alle IMAP-folders van één account.
+# Het gebruikt de hiërarchische folderstructuur zodat submappen het
+# juiste volledige pad krijgen.
+
+#macro( displayHierarchy $folderList $prefix )
+  #foreach( $folder in $folderList )
+    #if( $folder.totalMessages > 0 || $folder.hasSubfolders )
+sudo doveadm acl set -u ${account.email} '${prefix}${folder.fullName}' user=rene@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
+      #if( $account.email.contains("corianne") || $account.email.contains("cym") || $account.email.contains("cth") || $account.email.contains("paardenwolk") )
+sudo doveadm acl set -u ${account.email} '${prefix}${folder.fullName}' user=wilma@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
+      #end
+    #end
+    #if( $folder.hasSubfolders )
+      #displayHierarchy( $folder.subfolders "${prefix}${folder.fullName}/" )
+    #end
+  #end
+#end
+#displayHierarchy( $folders, "" )

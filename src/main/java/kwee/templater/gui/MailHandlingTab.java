@@ -1,0 +1,346 @@
+package kwee.templater.gui;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Separator;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.stage.DirectoryChooser;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import kwee.templater.library.AccountMigrator;
+import kwee.templater.library.GenerationListener;
+import kwee.templater.library.MailCheckAndClean;
+import kwee.templater.library.MailMover;
+import kwee.logger.MyLogger;
+
+public class MailHandlingTab {
+  private static final Logger LOGGER = MyLogger.getLogger();
+  private String c_Subdir = "mail";
+
+  private final AppState state;
+  private final Stage owner;
+  private final Runnable onTemplatesMapChanged;
+  private final TaskRunner runner = new TaskRunner();
+
+  private final ListView<ConfigEntry> templateList;
+
+  private Label outputLabel;
+  private Button outputButton;
+  private Label excelPath;
+  private Button excelButton;
+
+  private Label statusLabel;
+  private ProgressBar progressBar;
+  private Button cancelButton;
+
+  //@formatter:off
+  private final List<String> buttonTextList = new ArrayList<>(List.of(
+      "Mail samenvatting",
+      "Dovecot ACL's",
+      "Mail accounts check",
+      "Verplaats mailfolders voor accounts"));
+  private final List<String> templatesList = new ArrayList<>(List.of(
+      "imap-folder-tree.vm",
+      "acl_dovecot.vm",
+      "NoTemplate",
+      "NoTemplate"));
+  //@formatter:on
+
+  public MailHandlingTab(AppState state, Stage owner,
+      Runnable onTemplatesMapChanged) {
+    this.state = state;
+    this.owner = owner;
+    this.onTemplatesMapChanged = onTemplatesMapChanged;
+    this.templateList = new ListView<>(state.getRegels());
+  }
+
+  public Node bouwInhoud() {
+    outputLabel = new Label();
+    outputButton = new Button("Output directory");
+    outputButton.setOnAction(e -> onOutputClicked(owner));
+
+    Label excelLabel = new Label("Excel databron:");
+    excelButton = new Button("Kies Excel bestand (.xlsx/.xls)");
+    excelPath = new Label();
+
+    excelButton.setOnAction(e -> {
+      FileChooser fc = new FileChooser();
+      String huidig = state.getExcelBestand();
+      if (huidig != null && !huidig.isBlank()) {
+        File f = new File(huidig);
+        if (f.getParentFile() != null) {
+          fc.setInitialDirectory(f.getParentFile());
+        }
+      }
+      fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+          "Excel bestanden", "*.xlsx", "*.xls"));
+      File selected = fc.showOpenDialog(owner);
+      if (selected != null) {
+        state.setExcelBestand(selected.getAbsolutePath()); // →
+                                                           // UserSetting.save()
+      }
+    });
+
+    // --- Reageren op gedeelde state ---
+    state.excelBestandProperty()
+        .addListener((o, oud, nieuw) -> updateExcel(nieuw));
+    state.outputMapProperty()
+        .addListener((o, oud, nieuw) -> updateOutput(nieuw));
+    updateExcel(state.getExcelBestand());
+    updateOutput(state.getOutputMap());
+
+    VBox inputPane = new VBox(15, excelLabel, excelButton, excelPath,
+        new Separator(), new HBox(15, outputButton, outputLabel));
+    inputPane.setPadding(new Insets(15));
+
+    GridPane buttonGrid = new GridPane();
+    buttonGrid.setHgap(10);
+    buttonGrid.setVgap(10);
+    buttonGrid.setPadding(new Insets(10, 0, 0, 0));
+    for (int i = 0; i < buttonTextList.size(); i++) {
+      final int nr = i;
+      Button b = new Button(buttonTextList.get(i));
+      b.setMaxWidth(Double.MAX_VALUE);
+      b.setPrefHeight(40);
+      b.setOnAction(e -> startVerwerking(nr));
+      buttonGrid.add(b, i % 5, i / 5);
+    }
+    for (int c = 0; c < 5; c++) {
+      ColumnConstraints cc = new ColumnConstraints();
+      cc.setHgrow(Priority.ALWAYS);
+      cc.setFillWidth(true);
+      buttonGrid.getColumnConstraints().add(cc);
+    }
+
+    statusLabel = new Label("Gereed.");
+    statusLabel.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(statusLabel, Priority.ALWAYS);
+    progressBar = new ProgressBar(0);
+    progressBar.setPrefWidth(200);
+    cancelButton = new Button("Annuleer");
+    cancelButton.setDisable(true);
+    cancelButton.setOnAction(e -> runner.annuleer());
+    HBox statusRow = new HBox(10, statusLabel, progressBar, cancelButton);
+
+    VBox root = new VBox(10, inputPane, buttonGrid, statusRow);
+    root.setPadding(new Insets(10));
+    return root;
+  }
+
+  private void updateExcel(String pad) {
+    boolean leeg = pad == null || pad.isBlank();
+    excelPath.setText(leeg ? "Geen bestand gekozen" : pad);
+    outputButton.setDisable(leeg);
+  }
+
+  private void updateOutput(String pad) {
+    boolean leeg = pad == null || pad.isBlank();
+    outputLabel.setText("Output directory: " + (leeg ? "(niet gekozen)" : pad));
+  }
+
+  private void onOutputClicked(Stage primaryStage) {
+    DirectoryChooser saver = new DirectoryChooser();
+    String huidig = state.getOutputMap();
+    if (huidig != null && !huidig.isBlank()) {
+      File dir = new File(huidig);
+      if (dir.isDirectory()) {
+        saver.setInitialDirectory(dir);
+      }
+    }
+    File outputDir = saver.showDialog(primaryStage);
+    if (outputDir == null) {
+      return;
+    }
+    state.setOutputMap(outputDir.getAbsolutePath()); // → UserSetting.save()
+  }
+
+  // --- Verwerking (ongewijzigd t.o.v. origineel) ---
+  private void startVerwerking(int nummer) {
+    if (!valideer()) {
+      return;
+    }
+
+    final File excelFile = new File(state.getExcelBestand());
+    final File outputRoot = new File(state.getOutputMap(), c_Subdir);
+    final String templatesMap = state.getTemplatesMap();
+    final List<ConfigEntry> regels = new ArrayList<>(state.getRegels());
+
+    runner.start(buttonTextList.get(nummer), listener -> {
+      try {
+        return verwerk(nummer, regels, excelFile, outputRoot, templatesMap,
+            listener);
+      } catch (Exception e) {
+        e.printStackTrace();
+      }
+      return templatesMap;
+    }, new TaskRunner.Ui() {
+      @Override
+      public void start() {
+        statusLabel.setText("Verwerking " + nummer + " gestart...");
+        progressBar.setProgress(0);
+        cancelButton.setDisable(false);
+        zetKnoppenDisabled(true);
+      }
+
+      @Override
+      public void status(String message) {
+        if (message != null) {
+          statusLabel.setText(message);
+        }
+      }
+
+      @Override
+      public void progress(long done, long total) {
+        progressBar.setProgress(total > 0 ? (double) done / total
+            : ProgressBar.INDETERMINATE_PROGRESS);
+      }
+
+      @Override
+      public void klaar(String resultaat) {
+        statusLabel.setText("Verwerking " + nummer + " gereed.");
+        progressBar.setProgress(1.0);
+        LOGGER.log(Level.INFO, resultaat);
+      }
+
+      @Override
+      public void fout(Throwable ex) {
+        statusLabel.setText("Verwerking " + nummer + " mislukt.");
+        LOGGER.log(Level.SEVERE, "Verwerking mislukt", ex);
+      }
+
+      @Override
+      public void geannuleerd() {
+        statusLabel.setText("Verwerking " + nummer + " geannuleerd.");
+        progressBar.setProgress(0);
+      }
+
+      @Override
+      public void finish() {
+        cancelButton.setDisable(true);
+        zetKnoppenDisabled(false);
+      }
+    });
+  }
+
+  private String verwerk(int nummer, List<ConfigEntry> regels, File excelFile,
+      File outputRoot, String templatesMap, GenerationListener listener)
+      throws Exception {
+    switch (nummer) {
+    case 0:
+      return verwerkMailSamenvatting(regels, excelFile, outputRoot,
+          templatesMap, listener, templatesList.get(nummer));
+    case 1:
+      return verwerkDovecotACLs(regels, excelFile, outputRoot, templatesMap,
+          listener, templatesList.get(nummer));
+    case 2:
+      return verwerkMailAccountsCheck(regels, excelFile, outputRoot,
+          templatesMap, listener, templatesList.get(nummer));
+    case 3:
+      return verwerkVerplaatsMailFolders4Accounts(regels, excelFile, outputRoot,
+          templatesMap, listener, templatesList.get(nummer));
+    default:
+      throw new IllegalArgumentException("Onbekende taak: " + nummer);
+    }
+  }
+
+  private String verwerkMailSamenvatting(List<ConfigEntry> regels,
+      File excelFile, File outputRoot, String templatesMap,
+      GenerationListener listener, String template) {
+    try {
+      new AccountMigrator(excelFile, listener).generateAccountFile(templatesMap,
+          template, outputRoot.getAbsolutePath(), "summary.tree", false,
+          listener);
+    } catch (Exception e) {
+      LOGGER.log(Level.INFO,
+          "Fout bij genereren: " + template + ": " + e.getMessage());
+    }
+    return "verwerkMailSamenvatting";
+  }
+
+  private String verwerkDovecotACLs(List<ConfigEntry> regels, File excelFile,
+      File outputRoot, String templatesMap, GenerationListener listener,
+      String template) {
+    try {
+
+      new AccountMigrator(excelFile, listener).generateAccountFile(templatesMap,
+          template, outputRoot.getAbsolutePath(), "doveAdmAcl.sh", true,
+          listener);
+    } catch (Exception e) {
+      LOGGER.log(Level.INFO,
+          "Fout bij genereren: " + template + ": " + e.getMessage());
+    }
+    return "verwerkDovecotACLs";
+  }
+
+  private String verwerkMailAccountsCheck(List<ConfigEntry> regels,
+      File excelFile, File outputRoot, String templatesMap,
+      GenerationListener listener, String template) {
+    try {
+      new MailCheckAndClean(excelFile.getAbsolutePath()).checkPorviders();
+    } catch (Exception e) {
+      LOGGER.log(Level.INFO, "Fout bij MailCheckAndClean: " + e.getMessage());
+    }
+    return "verwerkMailAccountsCheck";
+  }
+
+  private String verwerkVerplaatsMailFolders4Accounts(List<ConfigEntry> regels,
+      File excelFile, File outputRoot, String templatesMap,
+      GenerationListener listener, String template) {
+    try {
+      new MailMover(excelFile.getAbsolutePath(), false).checkPorviders();
+    } catch (Exception e) {
+      LOGGER.log(Level.INFO, "Fout bij MailMover: " + e.getMessage());
+    }
+    return "verwerkVerplaatsMailFolders4Accounts";
+  }
+
+  private boolean valideer() {
+    if (state.getExcelBestand().isBlank()) {
+      toonFout("Selecteer eerst een Excel bestand (tab Configuratie).");
+      return false;
+    }
+    if (state.getTemplatesMap().isBlank()) {
+      toonFout("Selecteer eerst de templates map (tab Configuratie).");
+      return false;
+    }
+    if (state.getOutputMap().isBlank()) {
+      toonFout("Selecteer eerst de output map (tab Configuratie).");
+      return false;
+    }
+    if (state.getRegels().isEmpty()) {
+      toonFout("Voeg minimaal één configuratieregel toe (tab Configuratie).");
+      return false;
+    }
+    return true;
+  }
+
+  private void zetKnoppenDisabled(boolean disabled) {
+    /* optioneel */ }
+
+  private void toonFout(String msg) {
+    Alert a = new Alert(Alert.AlertType.WARNING, msg, ButtonType.OK);
+    a.setHeaderText(null);
+    a.showAndWait();
+  }
+
+  public void ververs() {
+    templateList.refresh();
+  }
+}
