@@ -66,6 +66,28 @@ public final class GenerationService {
   }
 
   // ------------------------------------------------------------------
+  // Excel-cache
+  // ------------------------------------------------------------------
+
+  /** Vingerafdruk van een Excel-bestand: pad + mtime + size. */
+  private record ExcelFingerprint(String path, long lastModified, long size) {
+    static ExcelFingerprint of(File f) {
+      return new ExcelFingerprint(f.getAbsolutePath(), f.lastModified(),
+          f.length());
+    }
+  }
+
+  private static ExcelFingerprint cachedFingerprint;
+  private static List<Map<String, String>> cachedRows;
+
+  /** Leegt de Excel-cache. Aanroepen na het kiezen van een ander bestand. */
+  public static synchronized void invalidateExcelCache() {
+    cachedFingerprint = null;
+    cachedRows = null;
+    LOGGER.log(Level.INFO, "Excel-cache geleegd");
+  }
+
+  // ------------------------------------------------------------------
   // Publieke API
   // ------------------------------------------------------------------
 
@@ -136,29 +158,18 @@ public final class GenerationService {
         fos.write(finalOutput.getBytes(StandardCharsets.UTF_8));
       }
       written.add(outputFile);
-      LOGGER.log(Level.INFO, "Geschreven: " + outputFile.getAbsolutePath());
+      LOGGER.log(Level.INFO,
+          " 💾 Schrijven naar " + outputFile.getAbsolutePath());
+      listener.outputFile(outputFile); // <-- nieuw, per rij
 
       done++;
       listener.progress(done, total);
     }
-
     listener.status("✅ Klaar: " + written.size() + " bestand(en) geschreven.");
     listener.progress(1, 1);
     return written;
   }
 
-  /**
-   * Eén template dat één rij rendert; de lus zit in Java
-   * 
-   * @param templateFile
-   * @param excelFile
-   * @param outputFile
-   * @param opts
-   * @param listener
-   * @return
-   * @throws IOException
-   * @throws CancelledException
-   */
   public static String generateCombinedPerRow(File templateFile, File excelFile,
       File outputFile, PerRowOptions opts, GenerationListener listener)
       throws IOException, CancelledException {
@@ -169,17 +180,15 @@ public final class GenerationService {
   // ------------------------------------------------------------------
   // Gedeelde rendermachine voor generate + generateCombinedPerRow
   // ------------------------------------------------------------------
-  // @formatter:off
+
   /**
    * Rendert een template naar {@code outputFile}.
    *
-   * @param perRow:
-   *      {@code true}  → template wordt per rij gemerged (één blok per rij); 
-   *      {@code false} → template wordt één keer gemerged met de
-   *                      volledige rows-lijst in de context
-   *                      (template doet zelf {@code #foreach}).
+   * @param perRow {@code true} → template wordt per rij gemerged (één blok per
+   *               rij); {@code false} → template wordt één keer gemerged met de
+   *               volledige rows-lijst in de context (template doet zelf
+   *               {@code #foreach}).
    */
-  // @foramtter:on
   private static String renderToFile(File templateFile, File excelFile,
       File outputFile, PerRowOptions opts, boolean perRow,
       GenerationListener listener) throws IOException, CancelledException {
@@ -197,16 +206,9 @@ public final class GenerationService {
     // Bepaal het definitieve doelbestand:
     // - perRow=true → output-root + template-subdir + bestandsnaam
     // - perRow=false → outputFile ongewijzigd (template doet zelf #foreach)
-    File parent = outputFile.getParentFile();
-    if (parent == null) {
-      parent = new File(m_param.get_OutputFolder(),
-          resolveDirPrefix(templateFile));
-      outputFile = new File(parent, outputFile.getName());
-    }
-    File targetFile = perRow
-        ? new File(new File(parent, resolveDirPrefix(templateFile)),
-            outputFile.getName())
-        : outputFile;
+    File targetFile = perRow ? new File(
+        new File(outputFile.getParentFile(), resolveDirPrefix(templateFile)),
+        outputFile.getName()) : outputFile;
     ensureDirectory(targetFile.getParentFile());
 
     listener.status("⚙️ Template samenvoegen...");
@@ -235,6 +237,8 @@ public final class GenerationService {
     try (FileOutputStream fos = new FileOutputStream(outputFile)) {
       fos.write(output.getBytes(StandardCharsets.UTF_8));
     }
+    LOGGER.log(Level.INFO, "💾 Schrijven naar " + outputFile.getAbsolutePath());
+    listener.outputFile(outputFile); // <-- nieuw
     return output;
   }
 
@@ -261,16 +265,15 @@ public final class GenerationService {
         listener.progress(done, total);
       }
     }
+    LOGGER.log(Level.INFO, "💾 Schrijven naar " + outputFile.getAbsolutePath());
+    listener.outputFile(outputFile); // <-- nieuw
     return outputFile.getAbsolutePath();
   }
 
   // ------------------------------------------------------------------
   // Per-row bestandsnaam-bepaling
   // ------------------------------------------------------------------
-  /**
-   * Bouwt het doelbestand (inclusief subdir-segmenten en deduplicatie) voor één
-   * rij. Het parent-pad wordt aangemaakt door de aanroeper.
-   */
+
   private static File buildOutputFile(Map<String, String> row, int rownr,
       PerRowOptions opts, String dirPrefix) throws IOException {
 
@@ -326,7 +329,7 @@ public final class GenerationService {
   }
 
   // ------------------------------------------------------------------
-  // Excel lezen
+  // Excel lezen (met cache)
   // ------------------------------------------------------------------
 
   @FunctionalInterface
@@ -334,10 +337,26 @@ public final class GenerationService {
     T run() throws IOException, CancelledException;
   }
 
-  public static List<Map<String, String>> readExcel(File excelFile,
+  public static synchronized List<Map<String, String>> readExcel(File excelFile,
       GenerationListener listener) throws IOException, CancelledException {
-    return readExcelWrapped(
+
+    ExcelFingerprint fp = ExcelFingerprint.of(excelFile);
+    if (fp.equals(cachedFingerprint) && cachedRows != null) {
+      LOGGER.log(Level.INFO, "Excel cache-hit: " + excelFile);
+      listener.status("📊 " + cachedRows.size() + " rijen (cache)");
+      return cachedRows;
+    }
+
+    listener.status("📊 Excel inlezen...");
+    listener.progress(-1, 0);
+    List<Map<String, String>> rows = readExcelWrapped(
         () -> new ExcelLezer(excelFile, listener).getExcelData());
+
+    cachedFingerprint = fp;
+    cachedRows = List.copyOf(rows);
+    listener.status("📊 " + rows.size() + " rijen gelezen");
+    LOGGER.log(Level.INFO, rows.size() + " rijen gelezen");
+    return rows;
   }
 
   public static List<Map<String, String>> readExcel(File excelFile)
@@ -349,17 +368,17 @@ public final class GenerationService {
     }
   }
 
-  public static Map<String, List<Map<String, String>>> readExcelAllSheets(
+  public static synchronized Map<String, List<Map<String, String>>> readExcelAllSheets(
       File excelFile, GenerationListener listener)
       throws IOException, CancelledException {
-    return readExcelWrapped(
+    listener.status("📊 Excel (alle bladen) inlezen...");
+    listener.progress(-1, 0);
+    Map<String, List<Map<String, String>>> data = readExcelWrapped(
         () -> new ExcelLezer(excelFile, listener).getExcelWkbData());
+    listener.status("📊 " + data.size() + " blad(en) gelezen");
+    return data;
   }
 
-  /**
-   * Voert een ExcelLezer-actie uit en unwrapt een eventueel ingepakte
-   * {@link CancelledException}.
-   */
   private static <T> T readExcelWrapped(ExcelAction<T> action)
       throws IOException, CancelledException {
     try {
@@ -409,14 +428,13 @@ public final class GenerationService {
     return listener == null ? GenerationListener.NONE : listener;
   }
 
+  /**
+   * Leest de rijen via {@link #readExcel(File, GenerationListener)}; de
+   * statusmeldingen zitten daar (zodat een cache-hit correct wordt gemeld).
+   */
   private static List<Map<String, String>> loadRows(File excelFile,
       GenerationListener listener) throws IOException, CancelledException {
-    listener.status("📊 Excel inlezen...");
-    listener.progress(-1, 0);
-    List<Map<String, String>> rows = readExcel(excelFile, listener);
-    listener.status("📊 " + rows.size() + " rijen gelezen");
-    LOGGER.log(Level.INFO, rows.size() + " rijen gelezen");
-    return rows;
+    return readExcel(excelFile, listener);
   }
 
   private static Template loadTemplate(File templateFile) {
@@ -465,10 +483,6 @@ public final class GenerationService {
     return ve;
   }
 
-  /**
-   * Basiscontext met de velden die zowel bij enkele als per-rij generatie
-   * beschikbaar zijn.
-   */
   private static VelocityContext buildBaseContext(
       List<Map<String, String>> rows) {
     VelocityContext context = new VelocityContext();
