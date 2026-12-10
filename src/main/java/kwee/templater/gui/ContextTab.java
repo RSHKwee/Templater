@@ -61,6 +61,7 @@ public class ContextTab {
     templatePath = new Label();
     checkLoopTemplate = new CheckBox("Loop in template?");
     checkLoopTemplate.setSelected(true);
+    checkLoopTemplate.setVisible(true);
 
     Label excelLabel = new Label("Excel databron:");
     Button excelButton = new Button("Kies Excel bestand (.xlsx/.xls)");
@@ -143,13 +144,16 @@ public class ContextTab {
     state.outputFileProperty().addListener((o, oud, nieuw) -> updateVelden());
     updateVelden();
 
-    VBox content = new VBox(15, excelLabel, excelButton, excelPath,
-        templateLabel, new HBox(15, templateButton, dropDown), templatePath,
-        checkLoopTemplate, new Separator(),
-        new HBox(15, outputButton, outputLabel, outputPathLabel),
-        new HBox(15, generateAllButton, generateButton, checkIn1BestandBox,
-            cancelButton),
-        statusRow);
+    //@formatter:off
+    VBox content = new VBox(
+      15, excelLabel, excelButton, excelPath, templateLabel, 
+       new HBox(15, templateButton, dropDown, checkLoopTemplate), 
+      templatePath, new Separator(),
+       new HBox(15, outputButton, outputLabel, outputPathLabel),
+       new HBox(15, generateAllButton, generateButton, checkIn1BestandBox, cancelButton),
+      statusRow);
+    //@formatter:on
+
     content.setPadding(new Insets(15));
     return content;
   }
