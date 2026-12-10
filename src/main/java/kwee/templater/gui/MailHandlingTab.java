@@ -271,6 +271,7 @@ public class MailHandlingTab {
       LOGGER.log(Level.INFO,
           "Fout bij genereren: " + template + ": " + e.getMessage());
     }
+    listener.progress(0, 0);
     return "verwerkMailSamenvatting";
   }
 
@@ -286,6 +287,7 @@ public class MailHandlingTab {
       LOGGER.log(Level.INFO,
           "Fout bij genereren: " + template + ": " + e.getMessage());
     }
+    listener.progress(0, 0);
     return "verwerkDovecotACLs";
   }
 
@@ -297,6 +299,7 @@ public class MailHandlingTab {
     } catch (Exception e) {
       LOGGER.log(Level.INFO, "Fout bij MailCheckAndClean: " + e.getMessage());
     }
+    listener.progress(0, 0);
     return "verwerkMailAccountsCheck";
   }
 
@@ -308,6 +311,7 @@ public class MailHandlingTab {
     } catch (Exception e) {
       LOGGER.log(Level.INFO, "Fout bij MailMover: " + e.getMessage());
     }
+    listener.progress(0, 0);
     return "verwerkVerplaatsMailFolders4Accounts";
   }
 

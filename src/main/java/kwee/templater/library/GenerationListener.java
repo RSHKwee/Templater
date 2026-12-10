@@ -1,5 +1,7 @@
 package kwee.templater.library;
 
+import java.io.File;
+
 /**
  * Voortgangs- en annulerings-callback voor langdurige operaties.
  *
@@ -24,6 +26,11 @@ public interface GenerationListener {
   /** {@code true} als de operatie geannuleerd moet worden. */
   boolean isCancelled();
 
+  /** Nieuw: wordt aangeroepen zodra een outputbestand is geschreven. */
+  default void outputFile(File file) {
+    // standaard no-op
+  }
+
   /** Listener die niets doet en nooit annuleert. */
   GenerationListener NONE = new GenerationListener() {
     @Override
@@ -42,5 +49,6 @@ public interface GenerationListener {
     public boolean isCancelled() {
       return false;
     }
+
   };
 }

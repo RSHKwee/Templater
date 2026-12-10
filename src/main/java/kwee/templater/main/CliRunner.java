@@ -1,5 +1,6 @@
 package kwee.templater.main;
 
+import java.io.File;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -36,6 +37,11 @@ public final class CliRunner {
       @Override
       public void log(String message) {
         LOGGER.log(Level.INFO, message);
+      }
+
+      @Override
+      public void outputFile(File file) {
+        LOGGER.log(Level.INFO, "✅ Klaar: " + file.getAbsolutePath());
       }
     };
 
