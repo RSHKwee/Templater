@@ -130,7 +130,8 @@ public class AccountMigrator {
       Template template, File outDir, boolean summaryOnly,
       GenerationListener listener) throws IOException {
 
-    LOGGER.log(Level.INFO, "Verwerken: " + account.getEmail());
+    listener.status("Verwerken: " + account.getEmail());
+    LOGGER.log(Level.FINE, "Verwerken: " + account.getEmail());
     VelocityContext context = new VelocityContext();
 
     Store store = null;
@@ -156,7 +157,9 @@ public class AccountMigrator {
         String treeName = account.getImapHost() + " " + account.getEmail()
             + ".tree";
         File treeFile = new File(outDir, treeName);
-        LOGGER.log(Level.INFO,
+
+        listener.status("  -> " + treeFile.getAbsolutePath() + " genereren");
+        LOGGER.log(Level.FINE,
             "  -> " + treeFile.getAbsolutePath() + " genereren");
         try (Writer writer = new OutputStreamWriter(
             new FileOutputStream(treeFile), StandardCharsets.UTF_8)) {

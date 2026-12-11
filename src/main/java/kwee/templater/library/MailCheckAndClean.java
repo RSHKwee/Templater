@@ -3,15 +3,19 @@ package kwee.templater.library;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import jakarta.mail.Folder;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Store;
+import kwee.logger.MyLogger;
 
 /**
  * Controleert op foutief geneste folders en verwijdert lege exemplaren.
  */
 public class MailCheckAndClean {
+  private static final Logger LOGGER = MyLogger.getLogger();
 
   private static final String[] WRONG_FOLDERS = { "INBOX.INBOX", "INBOX/INBOX",
       "Tijdelijk" };
@@ -122,8 +126,8 @@ public class MailCheckAndClean {
     try {
       checkAndCleanFolders(account, GenerationListener.NONE);
     } catch (MessagingException | IOException e) {
-      System.err
-          .println("Fout bij " + account.getEmail() + ": " + e.getMessage());
+      LOGGER.log(Level.INFO,
+          "Fout bij " + account.getEmail() + ": " + e.getMessage());
     }
   }
 }
