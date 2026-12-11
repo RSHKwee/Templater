@@ -3,18 +3,22 @@ package kwee.templater.library;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import jakarta.mail.Flags;
 import jakarta.mail.Folder;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Store;
+import kwee.logger.MyLogger;
 
 /**
  * Verplaatst berichten uit foutief geneste folders (zoals {@code INBOX.INBOX})
  * naar een tijdelijke folder, zodat de gebruiker ze handmatig kan herstellen.
  */
 public class MailMover {
+  private static final Logger LOGGER = MyLogger.getLogger();
 
   private static final String TEMP_FOLDER = "Tijdelijk";
   private static final String[] WRONG_FOLDERS = { "INBOX.INBOX",
@@ -130,8 +134,8 @@ public class MailMover {
       moveMessages(account, GenerationListener.NONE);
     } catch (MessagingException | IOException e) {
       // Oude signatuur gooide niets; log via stderr om gedrag te behouden
-      System.err
-          .println("Fout bij " + account.getEmail() + ": " + e.getMessage());
+      LOGGER.log(Level.INFO,
+          "Fout bij " + account.getEmail() + ": " + e.getMessage());
     }
   }
 

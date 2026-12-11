@@ -1,11 +1,14 @@
 package kwee.templater.library;
 
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import jakarta.mail.Folder;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.Store;
+import kwee.logger.MyLogger;
 
 /**
  * Debug-tool: lijst alle IMAP-folders van een account.
@@ -16,6 +19,7 @@ import jakarta.mail.Store;
  * </p>
  */
 public class GmailFolderLister {
+  private static final Logger LOGGER = MyLogger.getLogger();
 
   public static void listFolders(String host, String username, String password,
       int port) throws MessagingException {
@@ -37,18 +41,18 @@ public class GmailFolderLister {
       store.connect(host, port, username, password);
 
       Folder defaultFolder = store.getDefaultFolder();
-      System.out.println("\nStandaardmap: " + defaultFolder.getName());
+      LOGGER.log(Level.INFO, "Standaardmap: " + defaultFolder.getName());
 
       Folder[] folders = defaultFolder.list("*");
-      System.out.println("\nAlle beschikbare mappen:");
+      LOGGER.log(Level.INFO, "Alle beschikbare mappen:");
       printFolders(folders, 0);
 
       // Speciale Gmail-mappen (alleen als ze bestaan)
       Folder gmailRoot = store.getFolder("[Gmail]");
       if (gmailRoot.exists()) {
-        System.out.println("\nSpeciale Gmail-mappen:");
+        LOGGER.log(Level.INFO, "Speciale Gmail-mappen:");
         for (Folder folder : gmailRoot.list()) {
-          System.out.println("- " + folder.getFullName());
+          LOGGER.log(Level.INFO, "- " + folder.getFullName());
         }
       }
     } finally {
@@ -56,7 +60,7 @@ public class GmailFolderLister {
         try {
           store.close();
         } catch (MessagingException e) {
-          System.err.println("Kon store niet sluiten: " + e.getMessage());
+          LOGGER.log(Level.INFO, "Kon store niet sluiten: " + e.getMessage());
         }
       }
     }
@@ -66,7 +70,7 @@ public class GmailFolderLister {
       throws MessagingException {
     String indent = "  ".repeat(level);
     for (Folder folder : folders) {
-      System.out.println(indent + "- " + folder.getFullName() + " ("
+      LOGGER.log(Level.INFO, indent + "- " + folder.getFullName() + " ("
           + folder.getType() + ") Berichten: " + folder.getMessageCount());
       if ((folder.getType() & Folder.HOLDS_FOLDERS) != 0) {
         printFolders(folder.list(), level + 1);
@@ -76,7 +80,7 @@ public class GmailFolderLister {
 
   public static void main(String[] args) throws MessagingException {
     if (args.length < 4) {
-      System.err.println(
+      LOGGER.log(Level.INFO,
           "Gebruik: GmailFolderLister <host> <user> <password> <port>");
       System.exit(1);
     }
