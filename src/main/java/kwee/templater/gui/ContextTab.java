@@ -18,9 +18,13 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import kwee.templater.gui.GenerationService.PerRowOptions;
+import kwee.templater.library.AppState;
 import kwee.templater.library.CancelledException;
+import kwee.templater.library.ConfigEntry;
 import kwee.templater.library.GenerationListener;
+import kwee.templater.library.GenerationService;
+import kwee.templater.library.TaskRunner;
+import kwee.templater.library.GenerationService.PerRowOptions;
 import kwee.logger.MyLogger;
 
 public class ContextTab {
@@ -37,7 +41,7 @@ public class ContextTab {
   private Label outputPathLabel;
   private Label templatePath;
   private Label excelPath;
-  private CheckBox checkLoopTemplate;
+  private CheckBox checkLoopJava;
 
   private Button generateButton;
   private Button generateAllButton;
@@ -59,9 +63,9 @@ public class ContextTab {
     Label templateLabel = new Label("Template bestand:");
     Button templateButton = new Button("Kies template (.vm/.txt)");
     templatePath = new Label();
-    checkLoopTemplate = new CheckBox("Loop in template?");
-    checkLoopTemplate.setSelected(true);
-    checkLoopTemplate.setVisible(true);
+    checkLoopJava = new CheckBox("Loop in Java?");
+    checkLoopJava.setSelected(false);
+    checkLoopJava.setVisible(true);
 
     Label excelLabel = new Label("Excel databron:");
     Button excelButton = new Button("Kies Excel bestand (.xlsx/.xls)");
@@ -147,7 +151,7 @@ public class ContextTab {
     //@formatter:off
     VBox content = new VBox(
       15, excelLabel, excelButton, excelPath, templateLabel, 
-       new HBox(15, templateButton, dropDown, checkLoopTemplate), 
+       new HBox(15, templateButton, dropDown, checkLoopJava), 
       templatePath, new Separator(),
        new HBox(15, outputButton, outputLabel, outputPathLabel),
        new HBox(15, generateAllButton, generateButton, checkIn1BestandBox, cancelButton),
@@ -293,7 +297,7 @@ public class ContextTab {
     File excelFile = new File(state.getExcelBestand());
     if (checkIn1BestandBox.isSelected()) {
       File outputFile = new File(state.getOutputFile());
-      if (checkLoopTemplate.isSelected()) {
+      if (checkLoopJava.isSelected()) {
         return GenerationService.generate(templateFile, excelFile, outputFile,
             listener);
       } else {

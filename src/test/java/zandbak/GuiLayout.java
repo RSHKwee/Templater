@@ -24,8 +24,8 @@ import java.io.IOException;
 
 import kwee.templater.main.Main;
 import kwee.templater.main.UserSetting;
-import kwee.templater.gui.GenerationService;
 import kwee.templater.library.GenerationListener;
+import kwee.templater.library.GenerationService;
 import kwee.templater.library.MessageConstants;
 
 import kwee.library.ApplicationMessages;

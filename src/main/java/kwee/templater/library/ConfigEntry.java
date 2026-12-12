@@ -1,4 +1,4 @@
-package kwee.templater.gui;
+package kwee.templater.library;
 
 import java.io.File;
 
@@ -13,14 +13,17 @@ public class ConfigEntry {
   private final StringProperty template = new SimpleStringProperty("");
   private final StringProperty output = new SimpleStringProperty("");
   private final BooleanProperty eenBestand = new SimpleBooleanProperty(true);
+  private final BooleanProperty loopInJava = new SimpleBooleanProperty(false);
 
   public ConfigEntry() {
   }
 
-  public ConfigEntry(String template, String output, boolean eenBestand) {
+  public ConfigEntry(String template, String output, boolean eenBestand,
+      boolean inJava) {
     this.template.set(template == null ? "" : template);
     this.output.set(output == null ? "" : output);
     this.eenBestand.set(eenBestand);
+    this.loopInJava.set(inJava);
   }
 
   @JsonIgnore
@@ -36,6 +39,11 @@ public class ConfigEntry {
   @JsonIgnore
   public BooleanProperty eenBestandProperty() {
     return eenBestand;
+  }
+
+  @JsonIgnore
+  public BooleanProperty loopInJavaProperty() {
+    return loopInJava;
   }
 
   public String getTemplate() {
@@ -60,6 +68,10 @@ public class ConfigEntry {
 
   public void setEenBestand(boolean v) {
     eenBestand.set(v);
+  }
+
+  public void setLoopInJava(boolean v) {
+    loopInJava.set(v);
   }
 
   @JsonIgnore
@@ -119,6 +131,16 @@ public class ConfigEntry {
   @JsonProperty("eenBestand")
   private void jsonEenBestand(boolean v) {
     eenBestand.set(v);
+  }
+
+  @JsonProperty("loopInJava")
+  private boolean jsonLoopInJava() {
+    return loopInJava.get();
+  }
+
+  @JsonProperty("loopInJava")
+  private void jsonLoopInJava(boolean v) {
+    loopInJava.set(v);
   }
 
   @Override

@@ -11,6 +11,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import kwee.templater.library.ConfigEntry;
 
 import java.io.File;
 import java.nio.file.Path;

@@ -39,6 +39,7 @@ public class UserSetting extends ShowPreferences {
   private String c_ExcelFile = "ExcelFile";
   private String c_OutputFile = "OutputFile";
   private String c_RemoveMissingTemplates = "RemoveMissingTemplates";
+  private String c_JavaLoopTemplate = "JavaLoopTemplate";
 
   private String m_Level = c_LevelValue;
   private String m_LookAndFeel;
@@ -55,6 +56,7 @@ public class UserSetting extends ShowPreferences {
   private String m_ExcelFile = "";
   private String m_OutputFile = "";
   private boolean m_RemoveMissingTemplates = true;
+  private boolean m_JavaLoopTemplate = false;
 
   private Preferences userPrefs = Preferences.userRoot();
   private Preferences pref;
@@ -83,6 +85,7 @@ public class UserSetting extends ShowPreferences {
     m_ExcelFile = pref.get(c_ExcelFile, "");
     m_OutputFile = pref.get(c_OutputFile, "");
     m_RemoveMissingTemplates = pref.getBoolean(c_RemoveMissingTemplates, true);
+    m_JavaLoopTemplate = pref.getBoolean(c_JavaLoopTemplate, true);
   }
 
   public void set_Append(boolean m_Append) {
@@ -164,6 +167,13 @@ public class UserSetting extends ShowPreferences {
     return m_OutputFile;
   }
 
+  /**
+   * @return the m_JavaLoopTemplate
+   */
+  public boolean is_JavaLoopTemplate() {
+    return m_JavaLoopTemplate;
+  }
+
   public void set_OutputFolder(File a_OutputFolder) {
     pref.put(c_OutputFolder, a_OutputFolder.getAbsolutePath());
     m_OutputFolder = a_OutputFolder.getAbsolutePath();
@@ -219,6 +229,10 @@ public class UserSetting extends ShowPreferences {
     this.m_TemplateFile = m_templateFile.getAbsolutePath();
   }
 
+  public void set_JavaLoopTemplate(boolean m_JavaLoopTemplate) {
+    this.m_JavaLoopTemplate = m_JavaLoopTemplate;
+  }
+
   /**
    * @param m_excelFile the m_excelFile to set
    */
@@ -254,6 +268,7 @@ public class UserSetting extends ShowPreferences {
       pref.put(c_ExcelFile, m_ExcelFile);
       pref.put(c_OutputFile, m_OutputFile);
       pref.putBoolean(c_RemoveMissingTemplates, m_RemoveMissingTemplates);
+      pref.putBoolean(c_JavaLoopTemplate, m_JavaLoopTemplate);
 
       pref.flush();
     } catch (BackingStoreException e) {
@@ -280,6 +295,7 @@ public class UserSetting extends ShowPreferences {
     l_line = l_line + c_OutputFile + ": " + m_OutputFile + "\n";
     l_line = l_line + c_RemoveMissingTemplates + ": " + m_RemoveMissingTemplates
         + "\n";
+    l_line = l_line + c_JavaLoopTemplate + ": " + m_JavaLoopTemplate + "\n";
 
     return l_line;
   }
@@ -305,6 +321,8 @@ public class UserSetting extends ShowPreferences {
     l_UserSetting.set_TemplateFile(m_TemplateFile);
     l_UserSetting.set_ExcelFile(m_ExcelFile);
     l_UserSetting.set_OutputFile(m_OutputFile);
+    l_UserSetting.set_RemoveMissingTemplates(m_RemoveMissingTemplates);
+    l_UserSetting.set_JavaLoopTemplate(m_JavaLoopTemplate);
 
     return l_UserSetting;
   }

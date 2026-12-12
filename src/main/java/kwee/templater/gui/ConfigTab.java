@@ -9,6 +9,8 @@ import javafx.scene.layout.*;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import kwee.templater.library.AppState;
+import kwee.templater.library.ConfigEntry;
 
 import java.io.File;
 
@@ -137,14 +139,25 @@ public class ConfigTab {
         .setOnEditCommit(ev -> ev.getRowValue().setOutput(ev.getNewValue()));
     outputCol.setPrefWidth(250);
 
-    TableColumn<ConfigEntry, Boolean> singleCol = new TableColumn<>(
+    TableColumn<ConfigEntry, Boolean> singleCol1Bestand = new TableColumn<>(
         "Eén bestand");
-    singleCol.setCellValueFactory(c -> c.getValue().eenBestandProperty());
-    singleCol.setCellFactory(CheckBoxTableCell.forTableColumn(singleCol));
-    singleCol.setEditable(true);
-    singleCol.setPrefWidth(120);
+    singleCol1Bestand
+        .setCellValueFactory(c -> c.getValue().eenBestandProperty());
+    singleCol1Bestand
+        .setCellFactory(CheckBoxTableCell.forTableColumn(singleCol1Bestand));
+    singleCol1Bestand.setEditable(true);
+    singleCol1Bestand.setPrefWidth(120);
 
-    table.getColumns().addAll(templateCol, outputCol, singleCol);
+    TableColumn<ConfigEntry, Boolean> singleColInJava = new TableColumn<>(
+        "Java loop");
+    singleColInJava.setCellValueFactory(c -> c.getValue().loopInJavaProperty());
+    singleColInJava
+        .setCellFactory(CheckBoxTableCell.forTableColumn(singleColInJava));
+    singleColInJava.setEditable(true);
+    singleColInJava.setPrefWidth(120);
+
+    table.getColumns().addAll(templateCol, outputCol, singleCol1Bestand,
+        singleColInJava);
 
     state.getRegels().forEach(this::koppelAutoOutput);
     state.getRegels()
@@ -159,8 +172,8 @@ public class ConfigTab {
         });
 
     Button addBtn = new Button("+ Rij toevoegen");
-    addBtn
-        .setOnAction(e -> state.getRegels().add(new ConfigEntry("", "", true)));
+    addBtn.setOnAction(
+        e -> state.getRegels().add(new ConfigEntry("", "", true, false)));
     Button removeBtn = new Button("- Rij verwijderen");
     removeBtn.setOnAction(e -> {
       ConfigEntry sel = table.getSelectionModel().getSelectedItem();

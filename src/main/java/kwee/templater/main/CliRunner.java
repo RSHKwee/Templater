@@ -4,9 +4,9 @@ import java.io.File;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import kwee.templater.gui.GenerationService;
 import kwee.templater.library.CancelledException;
 import kwee.templater.library.GenerationListener;
+import kwee.templater.library.GenerationService;
 import kwee.logger.MyLogger;
 
 /** CLI-entrypoint: parse argumenten en roep {@link GenerationService} aan. */

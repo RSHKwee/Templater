@@ -1,4 +1,4 @@
-package kwee.templater.gui;
+package kwee.templater.library;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -21,9 +21,6 @@ import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.runtime.RuntimeConstants;
 
-import kwee.templater.library.CancelledException;
-import kwee.templater.library.ExcelLezer;
-import kwee.templater.library.GenerationListener;
 import kwee.templater.main.UserSetting;
 import kwee.library.FileUtils;
 import kwee.logger.MyLogger;

@@ -23,6 +23,10 @@ import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import kwee.templater.library.AppConfig;
+import kwee.templater.library.AppState;
+import kwee.templater.library.ConfigEntry;
+import kwee.templater.library.ConfigService;
 import kwee.templater.library.MessageConstants;
 import kwee.templater.main.Main;
 import kwee.templater.main.UserSetting;
@@ -245,8 +249,10 @@ public class GuiLayout extends Application {
       if (bestaand.contains(canoniek)) {
         continue;
       }
-      state.getRegels().add(new ConfigEntry(p.toAbsolutePath().toString(),
-          ConfigEntry.defaultOutputVoor(p.getFileName().toString()), true));
+      state.getRegels()
+          .add(new ConfigEntry(p.toAbsolutePath().toString(),
+              ConfigEntry.defaultOutputVoor(p.getFileName().toString()), true,
+              false));
       toegevoegd++;
     }
 
