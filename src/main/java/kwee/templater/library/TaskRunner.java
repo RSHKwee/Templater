@@ -1,4 +1,4 @@
-package kwee.templater.gui;
+package kwee.templater.library;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,7 +8,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javafx.concurrent.Task;
-import kwee.templater.library.GenerationListener;
 import kwee.logger.MyLogger;
 
 /**

@@ -1,4 +1,4 @@
-package kwee.templater.gui;
+package zandbak;
 
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -11,6 +11,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import kwee.templater.library.AppConfig;
+import kwee.templater.library.ConfigEntry;
+import kwee.templater.library.ConfigService;
 
 import java.io.File;
 import java.io.IOException;
@@ -56,17 +59,26 @@ public class ConfigWindow {
         .setOnEditCommit(ev -> ev.getRowValue().setOutput(ev.getNewValue()));
     outputCol.setPrefWidth(250);
 
-    TableColumn<ConfigEntry, Boolean> singleCol = new TableColumn<>(
+    TableColumn<ConfigEntry, Boolean> single1Col = new TableColumn<>(
         "Eén bestand");
-    singleCol.setCellValueFactory(c -> c.getValue().eenBestandProperty());
-    singleCol.setCellFactory(CheckBoxTableCell.forTableColumn(singleCol));
-    singleCol.setEditable(true);
-    singleCol.setPrefWidth(120);
+    single1Col.setCellValueFactory(c -> c.getValue().eenBestandProperty());
+    single1Col.setCellFactory(CheckBoxTableCell.forTableColumn(single1Col));
+    single1Col.setEditable(true);
+    single1Col.setPrefWidth(120);
 
-    table.getColumns().addAll(templateCol, outputCol, singleCol);
+    TableColumn<ConfigEntry, Boolean> singleColInJava = new TableColumn<>(
+        "Java loop");
+    singleColInJava.setCellValueFactory(c -> c.getValue().eenBestandProperty());
+    singleColInJava
+        .setCellFactory(CheckBoxTableCell.forTableColumn(singleColInJava));
+    singleColInJava.setEditable(true);
+    singleColInJava.setPrefWidth(120);
+    table.getColumns().addAll(templateCol, outputCol, single1Col,
+        singleColInJava);
 
     Button addBtn = new Button("+ Rij toevoegen");
-    addBtn.setOnAction(e -> configData.add(new ConfigEntry("", "", true)));
+    addBtn
+        .setOnAction(e -> configData.add(new ConfigEntry("", "", true, false)));
 
     Button removeBtn = new Button("- Rij verwijderen");
     removeBtn.setOnAction(e -> {

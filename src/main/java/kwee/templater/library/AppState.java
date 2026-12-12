@@ -1,4 +1,4 @@
-package kwee.templater.gui;
+package kwee.templater.library;
 
 import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
@@ -25,6 +25,8 @@ public class AppState {
   private final StringProperty templateFile = new SimpleStringProperty("");
   private final StringProperty outputFile = new SimpleStringProperty("");
   private final BooleanProperty verwijderOntbrekendeTemplates = new SimpleBooleanProperty(
+      false);
+  private final BooleanProperty javaLoopTemplate = new SimpleBooleanProperty(
       false);
 
   private final ObservableList<ConfigEntry> regels = FXCollections
@@ -57,6 +59,7 @@ public class AppState {
     templateFile.set(nulVeilig(settings.get_TemplateFile()));
     outputFile.set(nulVeilig(settings.get_OutputFile()));
     verwijderOntbrekendeTemplates.set(settings.isRemoveMissingTemplates());
+    javaLoopTemplate.set(isJavaLoopTemplate());
   }
 
   /**
@@ -105,6 +108,13 @@ public class AppState {
       settings.set_RemoveMissingTemplates(nieuw);
       planSave();
     });
+    javaLoopTemplate.addListener((o, oud, nieuw) -> {
+      if (settings == null) {
+        return;
+      }
+      settings.set_JavaLoopTemplate(nieuw);
+      planSave();
+    });
   }
 
   /** Herstart de debounce-timer; save() volgt na SAVE_DEBOUNCE stilte. */
@@ -149,6 +159,10 @@ public class AppState {
 
   public BooleanProperty verwijderOntbrekendeTemplatesProperty() {
     return verwijderOntbrekendeTemplates;
+  }
+
+  public BooleanProperty javaLoopTemplateProperty() {
+    return javaLoopTemplate;
   }
 
   // --- Dunne get/set wrappers ---
@@ -200,6 +214,14 @@ public class AppState {
     verwijderOntbrekendeTemplates.set(v);
   }
 
+  public boolean isJavaLoopTemplate() {
+    return javaLoopTemplate.get();
+  }
+
+  public void setJavaLoopTemplate(boolean v) {
+    javaLoopTemplate.set(v);
+  }
+
   public ObservableList<ConfigEntry> getRegels() {
     return regels;
   }
@@ -230,6 +252,8 @@ public class AppState {
     cfg.setTemplateFile(getTemplateFile());
     cfg.setOutputFile(getOutputFile());
     cfg.setRegels(new java.util.ArrayList<>(regels));
+    cfg.setVerwijderOntbrekendeTemplates(isVerwijderOntbrekendeTemplates());
+    cfg.setjavaLoopTemplate(isJavaLoopTemplate());
     return cfg;
   }
 }

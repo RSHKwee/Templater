@@ -1,4 +1,4 @@
-package kwee.templater.gui;
+package kwee.templater.library;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -24,6 +24,9 @@ public class AppConfig {
 
   @JsonProperty("verwijderOntbrekendeTemplates")
   private boolean verwijderOntbrekendeTemplates = false;
+
+  @JsonProperty("javaLoopTemplate")
+  private boolean javaLoopTemplate = false;
 
   @JsonProperty("regels")
   private List<ConfigEntry> regels = new ArrayList<>();
@@ -74,6 +77,14 @@ public class AppConfig {
 
   public void setVerwijderOntbrekendeTemplates(boolean v) {
     this.verwijderOntbrekendeTemplates = v;
+  }
+
+  public boolean isjavaLoopTemplate() {
+    return javaLoopTemplate;
+  }
+
+  public void setjavaLoopTemplate(boolean v) {
+    this.javaLoopTemplate = v;
   }
 
   public List<ConfigEntry> getRegels() {

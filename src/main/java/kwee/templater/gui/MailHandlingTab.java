@@ -25,9 +25,12 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import kwee.templater.library.AccountMigrator;
+import kwee.templater.library.AppState;
+import kwee.templater.library.ConfigEntry;
 import kwee.templater.library.GenerationListener;
 import kwee.templater.library.MailCheckAndClean;
 import kwee.templater.library.MailMover;
+import kwee.templater.library.TaskRunner;
 import kwee.logger.MyLogger;
 
 public class MailHandlingTab {

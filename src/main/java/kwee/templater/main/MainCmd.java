@@ -5,14 +5,14 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import kwee.templater.gui.GenerationService;
-import kwee.templater.gui.GenerationService.CombinedMode;
-import kwee.templater.gui.GenerationService.PerRowOptions;
 import kwee.templater.library.AccountMigrator;
 import kwee.templater.library.CancelledException;
 import kwee.templater.library.GenerationListener;
+import kwee.templater.library.GenerationService;
 import kwee.templater.library.MailCheckAndClean;
 import kwee.templater.library.MailMover;
+import kwee.templater.library.GenerationService.CombinedMode;
+import kwee.templater.library.GenerationService.PerRowOptions;
 import kwee.library.FileUtils;
 import kwee.logger.MyLogger;
 
