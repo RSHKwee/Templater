@@ -74,6 +74,10 @@ public class ConfigEntry {
     loopInJava.set(v);
   }
 
+  public boolean isLoopInJava() {
+    return loopInJava.get();
+  }
+
   @JsonIgnore
   public String getName() {
     String pad = getTemplate();

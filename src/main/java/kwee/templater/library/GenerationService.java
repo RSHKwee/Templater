@@ -26,19 +26,40 @@ import kwee.library.FileUtils;
 import kwee.logger.MyLogger;
 
 /**
- * Gedeelde generatie-logica voor CLI en GUI.
+ * @formatter:off
+ * Combined genaration logic for CLI and GUI.
+ * 
+ * Aanroep  Uitkomst
+ * generateOneOrPerRow(t, e, o, null, listener)  
+ *                                    generate(...) — template-loop, één bestand
+ * generateOneOrPerRow(t, e, o, opts, listener) 
+ *     met opts.allInOneFile=false    generatePerRow(...) — N bestanden
+ * generateOneOrPerRow(t, e, o, opts, ROWS_LIST, listener)
+ *     met opts.allInOneFile=true     generate(...) — template-loop, één bestand
+ * generateOneOrPerRow(t, e, o, opts, PER_ROW_MERGE, listener) 
+ *     met opts.allInOneFile=true     generateCombinedPerRow(...) — Java-loop, één bestand
+ * generateCombinedPerRow(t, e, o, opts, listener) 
+ *     direct Java-loop, één bestand
+ * generate(t, e, o, listener) direct  template-loop, één bestand
+ * 
+ * @formatter:on
  */
 public final class GenerationService {
   private static final Logger LOGGER = MyLogger.getLogger();
   public static UserSetting m_param = new UserSetting();
 
+  /**
+   * Private constructor
+   */
   private GenerationService() {
   }
 
   // ------------------------------------------------------------------
   // Geneste types
   // ------------------------------------------------------------------
-
+  /**
+   * Class PerRowOptions
+   */
   public static final class PerRowOptions {
     public String subdirColumn = "Subdir";
     public String prefixColumn = "Prefix";
@@ -74,20 +95,26 @@ public final class GenerationService {
     }
   }
 
-  private static ExcelFingerprint cachedFingerprint;
-  private static List<Map<String, String>> cachedRows;
-
-  /** Leegt de Excel-cache. Aanroepen na het kiezen van een ander bestand. */
-  public static synchronized void invalidateExcelCache() {
-    cachedFingerprint = null;
-    cachedRows = null;
-    LOGGER.log(Level.INFO, "Excel-cache geleegd");
-  }
-
   // ------------------------------------------------------------------
   // Publieke API
   // ------------------------------------------------------------------
-
+  /**
+   * @formatter:off
+   * Template defines loop-variant:
+   *     {@code #foreach($row in $rows)};
+   *
+   * Results in one combined file.
+   * 
+   * @param templateFile
+   * @param excelFile
+   * @param outputFile
+   * @param listener
+   * @return
+   * @throws IOException
+   * @throws CancelledException
+   * 
+   * @formatter:on
+   */
   public static String generate(File templateFile, File excelFile,
       File outputFile, GenerationListener listener)
       throws IOException, CancelledException {
@@ -95,6 +122,12 @@ public final class GenerationService {
         listener);
   }
 
+  /**
+   * Dispatch-methode. {@code opts == null} → template-loop ({@link #generate}).
+   * Anders: {@code allInOneFile} bepaalt of de Java-loop één bestand
+   * ({@link #generateCombinedPerRow}) of N bestanden ({@link #generatePerRow})
+   * oplevert.
+   */
   public static String generateOneOrPerRow(File templateFile, File excelFile,
       File outputFile, PerRowOptions opts, GenerationListener listener)
       throws IOException, CancelledException {
@@ -105,7 +138,13 @@ public final class GenerationService {
   public static String generateOneOrPerRow(File templateFile, File excelFile,
       File outputFile, PerRowOptions opts, CombinedMode mode,
       GenerationListener listener) throws IOException, CancelledException {
-    if (opts != null && opts.allInOneFile) {
+
+    // Geen per-rij-opties → template doet de loop.
+    if (opts == null) {
+      return generate(templateFile, excelFile, outputFile, listener);
+    }
+
+    if (opts.allInOneFile) {
       return (mode == CombinedMode.PER_ROW_MERGE)
           ? generateCombinedPerRow(templateFile, excelFile, outputFile, opts,
               listener)
@@ -162,6 +201,7 @@ public final class GenerationService {
       done++;
       listener.progress(done, total);
     }
+
     listener.status("✅ Klaar: " + written.size() + " bestand(en) geschreven.");
     listener.progress(1, 1);
     return written;
@@ -328,7 +368,6 @@ public final class GenerationService {
   // ------------------------------------------------------------------
   // Excel lezen (met cache)
   // ------------------------------------------------------------------
-
   @FunctionalInterface
   private interface ExcelAction<T> {
     T run() throws IOException, CancelledException;
@@ -415,6 +454,18 @@ public final class GenerationService {
     }
     default -> "";
     };
+  }
+
+  // ------------------------------------------------------------------
+  // Excel-cache
+  // ------------------------------------------------------------------
+  private static ExcelFingerprint cachedFingerprint;
+  private static List<Map<String, String>> cachedRows;
+
+  public static synchronized void invalidateExcelCache() {
+    cachedFingerprint = null;
+    cachedRows = null;
+    LOGGER.log(Level.INFO, "Excel-cache geleegd");
   }
 
   // ------------------------------------------------------------------
