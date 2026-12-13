@@ -324,18 +324,34 @@ public class ContextTab {
       }
       File templateFile = new File(entry.getTemplate());
       try {
-        if (entry.isEenBestand()) {
-          File l_outputFile = new File(outputRoot, entry.getOutput());
-          String result = GenerationService.generate(templateFile, excelFile,
-              l_outputFile, listener);
-          samenvatting.append(entry.getOutput()).append(": ")
-              .append(result.length()).append(" tekens\n");
+        if (entry.isLoopInJava()) {
+          // Loop in Java
+          if (entry.isEenBestand()) {
+            File l_outputFile = new File(outputRoot, entry.getOutput());
+            PerRowOptions opts = bouwPerRowOptions(outputRoot);
+            opts.allInOneFile = true;
+            String result = GenerationService.generateCombinedPerRow(
+                templateFile, excelFile, l_outputFile, opts, listener);
+            samenvatting.append(entry.getOutput()).append(": ")
+                .append(result.length()).append(" tekens\n");
+          } else {
+
+          }
         } else {
-          PerRowOptions opts = bouwPerRowOptions(outputRoot);
-          int files = GenerationService
-              .generatePerRow(templateFile, excelFile, opts, listener).size();
-          samenvatting.append(entry.getOutput()).append(": ").append(files)
-              .append(" bestand(en)\n");
+          // Loop in Template
+          if (entry.isEenBestand()) {
+            File l_outputFile = new File(outputRoot, entry.getOutput());
+            String result = GenerationService.generate(templateFile, excelFile,
+                l_outputFile, listener);
+            samenvatting.append(entry.getOutput()).append(": ")
+                .append(result.length()).append(" tekens\n");
+          } else {
+            PerRowOptions opts = bouwPerRowOptions(outputRoot);
+            int files = GenerationService
+                .generatePerRow(templateFile, excelFile, opts, listener).size();
+            samenvatting.append(entry.getOutput()).append(": ").append(files)
+                .append(" bestand(en)\n");
+          }
         }
       } catch (CancelledException e) {
         break;
