@@ -94,7 +94,7 @@ public class GuiLayout extends Application {
 
     logArea = new TextArea();
     logArea.setEditable(false);
-    logArea.setPrefHeight(350);
+    logArea.setPrefHeight(300);
     VBox.setVgrow(logArea, Priority.ALWAYS);
 
     try {
@@ -130,7 +130,7 @@ public class GuiLayout extends Application {
     root.setCenter(boxroot);
     root.setBottom(logArea);
 
-    Scene scene = new Scene(root, 1050, 800);
+    Scene scene = new Scene(root, 1050, 900);
     stage.setTitle("Excel → Velocity verwerking");
     stage.setScene(scene);
 

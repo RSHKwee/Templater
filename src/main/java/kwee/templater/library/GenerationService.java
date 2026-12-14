@@ -243,9 +243,12 @@ public final class GenerationService {
     // Bepaal het definitieve doelbestand:
     // - perRow=true → output-root + template-subdir + bestandsnaam
     // - perRow=false → outputFile ongewijzigd (template doet zelf #foreach)
-    File targetFile = perRow ? new File(
+    // File targetFile = perRow ? new File(
+    // new File(outputFile.getParentFile(), resolveDirPrefix(templateFile)),
+    // outputFile.getName()) : outputFile;
+    File targetFile = new File(
         new File(outputFile.getParentFile(), resolveDirPrefix(templateFile)),
-        outputFile.getName()) : outputFile;
+        outputFile.getName());
     ensureDirectory(targetFile.getParentFile());
 
     listener.status("⚙️ Template samenvoegen...");
@@ -254,9 +257,15 @@ public final class GenerationService {
         ? renderPerRow(template, rows, opts, targetFile, listener)
         : renderSingle(template, rows, targetFile, listener);
 
-    listener.status(
-        perRow ? "✅ Klaar: " + rows.size() + " blok(ken) in één bestand."
-            : "✅ Klaar.");
+    if (perRow) {
+      listener.status("✅ Klaar: " + rows.size() + " blok(ken) in één bestand: "
+          + outputFile.getAbsolutePath());
+      LOGGER.log(Level.INFO, "✅ Klaar: " + rows.size()
+          + " blok(ken) in één bestand: " + outputFile.getAbsolutePath());
+    } else {
+      listener.status("✅ Klaar.");
+      LOGGER.log(Level.INFO, "✅ Klaar.");
+    }
     listener.progress(1, 1);
     return result;
   }
