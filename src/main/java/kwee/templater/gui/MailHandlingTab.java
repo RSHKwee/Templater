@@ -39,7 +39,7 @@ public class MailHandlingTab {
 
   private final AppState state;
   private final Stage owner;
-  private final Runnable onTemplatesMapChanged;
+  // private final Runnable onTemplatesMapChanged;
   private final TaskRunner runner = new TaskRunner();
 
   private final ListView<ConfigEntry> templateList;
@@ -70,7 +70,7 @@ public class MailHandlingTab {
       Runnable onTemplatesMapChanged) {
     this.state = state;
     this.owner = owner;
-    this.onTemplatesMapChanged = onTemplatesMapChanged;
+//    this.onTemplatesMapChanged = onTemplatesMapChanged;
     this.templateList = new ListView<>(state.getRegels());
   }
 
