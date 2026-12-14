@@ -12,9 +12,16 @@
 #macro( displayHierarchy $folderList $prefix )
   #foreach( $folder in $folderList )
     #if( $folder.totalMessages > 0 || $folder.hasSubfolders )
-sudo doveadm acl set -u ${account.email} '${prefix}${folder.fullName}' user=rene@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
-      #if( $account.email.contains("corianne") || $account.email.contains("cym") || $account.email.contains("cth") || $account.email.contains("paardenwolk") )
-sudo doveadm acl set -u ${account.email} '${prefix}${folder.fullName}' user=wilma@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
+sudo doveadm acl set -u corianne@kwee.cumail.nl '${account.provider}/${folder.fullName}' user=rene@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
+      #if( $account.email.contains("corianne") || $account.email.contains("cym") )
+sudo doveadm acl set -u corianne@kwee.cumail.nl '${account.provider}/${folder.fullName}' user=wilma@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
+      #end
+      #if( $account.email.contains("cth") )
+sudo doveadm acl set -u wilma@kwee.cumail.nl '${account.provider}/${folder.fullName}' user=rene@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
+      #end
+      #if( $account.email.contains("cth") || $account.email.contains("paardenwolk") )
+sudo doveadm acl set -u postmaster@kwee.cumail.nl '${account.provider}/${folder.fullName}' user=rene@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
+sudo doveadm acl set -u postmaster@kwee.cumail.nl '${account.provider}/${folder.fullName}' user=wilma@kwee.cumail.nl lookup read write write-seen write-deleted insert post expunge create delete admin
       #end
     #end
     #if( $folder.hasSubfolders )

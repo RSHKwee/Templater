@@ -5,7 +5,7 @@
 +-------------------------------------------------------------
 [IMAP_FOLDERS]
 #foreach( $folder in $folders )
-${folder.fullName}=${folder.totalMessages},${folder.unreadMessages}
+${account.provider}/${folder.fullName}=${folder.totalMessages},${folder.unreadMessages}
 #end
 
 [STATISTICS]
@@ -14,12 +14,12 @@ Total messages: #set( $total = 0 )#foreach( $f in $folders )#set( $total = $tota
 Total unread: #set( $unread = 0 )#foreach( $f in $folders )#set( $unread = $unread + $f.unreadMessages )#end${unread}
 
 [IMAP_HIERARCHY]
-#macro( displayHierarchy $folderList $prefix )
+#macro( displayHierarchy $folderList )
 #foreach( $folder in $folderList )
-${prefix}${folder.fullName} (${folder.totalMessages} berichten, ${folder.unreadMessages} ongelezen)
+${account.provider}/${folder.fullName} (${folder.totalMessages} berichten, ${folder.unreadMessages} ongelezen)
 #if( $folder.hasSubfolders )
-#displayHierarchy( $folder.subfolders "${prefix}  " )
+#displayHierarchy( $folder.subfolders )
 #end
 #end
 #end
-#displayHierarchy( $folders, "" )
+#displayHierarchy( $folders )
