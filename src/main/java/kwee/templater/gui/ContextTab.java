@@ -146,6 +146,7 @@ public class ContextTab {
     state.excelBestandProperty().addListener((o, oud, nieuw) -> updateVelden());
     state.templateFileProperty().addListener((o, oud, nieuw) -> updateVelden());
     state.outputFileProperty().addListener((o, oud, nieuw) -> updateVelden());
+    state.outputMapProperty().addListener((o, oud, nieuw) -> updateVelden());
     updateVelden();
 
     //@formatter:off

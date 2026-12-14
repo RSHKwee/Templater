@@ -219,12 +219,16 @@ public class ConfigTab {
     });
 
     HBox tabelKnoppen = new HBox(10, addBtn, removeBtn, defaultOutputBtn,
-        herlaadBtn, verwijderOntbrekendBox, saveBtn, loadBtn);
+        herlaadBtn, verwijderOntbrekendBox);
     tabelKnoppen.setPadding(new Insets(5, 0, 5, 0));
+
+    HBox configKnoppen = new HBox(10, saveBtn, loadBtn);
+    configKnoppen.setPadding(new Insets(5, 0, 5, 0));
 
     VBox root = new VBox(10, new Label("Instellingen en configuratie:"),
         inputGrid, new Separator(),
-        new Label("Configuratie (template → output):"), tabelKnoppen, table);
+        new Label("Configuratie (template → output):"), tabelKnoppen,
+        configKnoppen, table);
     root.setPadding(new Insets(10));
     VBox.setVgrow(table, Priority.ALWAYS);
     return root;
