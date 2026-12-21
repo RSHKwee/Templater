@@ -2,6 +2,7 @@ package kwee.templater.library;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -34,6 +35,11 @@ public class MailMover {
   public MailMover(File excelFile, boolean move, GenerationListener listener)
       throws IOException {
     this.accounts = new Accounts(excelFile, listener).readAccountsFromExcel();
+    this.move = move;
+  }
+
+  public MailMover(List<Account> accounts, boolean move) {
+    this.accounts = accounts != null ? accounts : new ArrayList<>();
     this.move = move;
   }
 
