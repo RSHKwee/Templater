@@ -11,8 +11,15 @@ import java.util.Map;
  * {@link Account}-objecten.
  */
 public class Accounts {
-
   private final List<Map<String, String>> excelData;
+
+  /**
+   * Constructor die de data direct accepteert, zonder Excel-bestand. Handig
+   * voor tests.
+   */
+  public Accounts(List<Map<String, String>> excelData) {
+    this.excelData = excelData != null ? excelData : new ArrayList<>();
+  }
 
   public Accounts(String excelPad) throws IOException {
     this(new File(excelPad), GenerationListener.NONE);

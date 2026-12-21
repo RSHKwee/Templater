@@ -21,6 +21,7 @@ import javafx.stage.Stage;
 import kwee.templater.library.AppState;
 import kwee.templater.library.CancelledException;
 import kwee.templater.library.ConfigEntry;
+import kwee.templater.library.ExcelLezer;
 import kwee.templater.library.GenerationListener;
 import kwee.templater.library.GenerationService;
 import kwee.templater.library.TaskRunner;
@@ -48,6 +49,8 @@ public class ContextTab {
   private Button outputButton;
   private Button cancelButton;
   private ProgressBar progressBar;
+
+  private ExcelLezer m_excelLezer;
 
   public ContextTab(AppState state, Stage owner,
       Runnable onTemplatesMapChanged) {
@@ -106,8 +109,13 @@ public class ContextTab {
           "Excel bestanden", "*.xlsx", "*.xls"));
       File selected = fc.showOpenDialog(owner);
       if (selected != null) {
-        state.setExcelBestand(selected.getAbsolutePath()); // →
-                                                           // UserSetting.save()
+        try {
+          m_excelLezer = new ExcelLezer(selected);
+          state.setExcelBestand(selected.getAbsolutePath()); // →
+                                                             // UserSetting.save()
+        } catch (Exception e2) {
+          LOGGER.log(Level.INFO, selected + ", bestaat niet.");
+        }
       }
     });
 
@@ -299,17 +307,17 @@ public class ContextTab {
     if (checkIn1BestandBox.isSelected()) {
       File outputFile = new File(state.getOutputFile());
       if (checkLoopJava.isSelected()) {
-        return GenerationService.generate(templateFile, excelFile, outputFile,
-            listener);
+        return GenerationService.generate(templateFile, m_excelLezer,
+            outputFile, listener);
       } else {
-        return GenerationService.generateCombinedPerRow(templateFile, excelFile,
-            outputFile, null, listener);
+        return GenerationService.generateCombinedPerRow(templateFile,
+            m_excelLezer, outputFile, null, listener);
       }
     }
     File outputRoot = new File(state.getOutputMap());
     PerRowOptions opts = bouwPerRowOptions(outputRoot);
     return GenerationService
-        .generatePerRow(templateFile, excelFile, opts, listener).toString();
+        .generatePerRow(templateFile, m_excelLezer, opts, listener).toString();
   }
 
   private String genereerAlles(GenerationListener listener) throws Exception {
@@ -332,7 +340,7 @@ public class ContextTab {
             PerRowOptions opts = bouwPerRowOptions(outputRoot);
             opts.allInOneFile = true;
             String result = GenerationService.generateCombinedPerRow(
-                templateFile, excelFile, l_outputFile, opts, listener);
+                templateFile, m_excelLezer, l_outputFile, opts, listener);
             samenvatting.append(entry.getOutput()).append(": ")
                 .append(result.length()).append(" tekens\n");
           } else {
@@ -342,14 +350,15 @@ public class ContextTab {
           // Loop in Template
           if (entry.isEenBestand()) {
             File l_outputFile = new File(outputRoot, entry.getOutput());
-            String result = GenerationService.generate(templateFile, excelFile,
-                l_outputFile, listener);
+            String result = GenerationService.generate(templateFile,
+                m_excelLezer, l_outputFile, listener);
             samenvatting.append(entry.getOutput()).append(": ")
                 .append(result.length()).append(" tekens\n");
           } else {
             PerRowOptions opts = bouwPerRowOptions(outputRoot);
             int files = GenerationService
-                .generatePerRow(templateFile, excelFile, opts, listener).size();
+                .generatePerRow(templateFile, m_excelLezer, opts, listener)
+                .size();
             samenvatting.append(entry.getOutput()).append(": ").append(files)
                 .append(" bestand(en)\n");
           }

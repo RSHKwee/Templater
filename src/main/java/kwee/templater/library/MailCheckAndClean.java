@@ -2,6 +2,7 @@ package kwee.templater.library;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -22,13 +23,24 @@ public class MailCheckAndClean {
 
   private final List<Account> accounts;
 
-  public MailCheckAndClean(String excelPad) throws IOException {
-    this(new File(excelPad), GenerationListener.NONE);
+  public MailCheckAndClean(File excelFile) throws IOException {
+    GenerationListener listener = GenerationListener.NONE;
+    this.accounts = new Accounts(excelFile, listener).readAccountsFromExcel();
   }
 
   public MailCheckAndClean(File excelFile, GenerationListener listener)
       throws IOException {
     this.accounts = new Accounts(excelFile, listener).readAccountsFromExcel();
+  }
+
+  public MailCheckAndClean(String absolutePath) throws IOException {
+    GenerationListener listener = GenerationListener.NONE;
+    this.accounts = new Accounts(new File(absolutePath), listener)
+        .readAccountsFromExcel();
+  }
+
+  public MailCheckAndClean(List<Account> accounts) {
+    this.accounts = accounts != null ? accounts : new ArrayList<>();
   }
 
   /**
