@@ -102,10 +102,12 @@ class MailMoverTest {
     when(defaultFolder.getName()).thenReturn("INBOX");
     when(store.getFolder("Tijdelijk")).thenReturn(tempFolder);
     when(tempFolder.exists()).thenReturn(true);
+    when(tempFolder.isOpen()).thenReturn(true); // <-- toegevoegd
     when(store.getFolder("INBOX.INBOX")).thenReturn(wrong1);
     when(store.getFolder("INBOX/INBOX")).thenReturn(wrong2);
     when(wrong1.exists()).thenReturn(true);
     when(wrong2.exists()).thenReturn(false);
+    when(wrong1.isOpen()).thenReturn(true); // <-- toegevoegd
     when(wrong1.getMessageCount()).thenReturn(2);
     when(wrong1.getMessages()).thenReturn(new Message[] { msg1, msg2 });
 

@@ -241,6 +241,8 @@ public class AppState {
     if (cfg.getOutputFile() != null) {
       setOutputFile(cfg.getOutputFile());
     }
+    setVerwijderOntbrekendeTemplates(cfg.isVerwijderOntbrekendeTemplates());
+    setJavaLoopTemplate(cfg.isjavaLoopTemplate());
     regels.setAll(cfg.getRegels());
   }
 

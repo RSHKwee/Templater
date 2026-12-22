@@ -1,12 +1,14 @@
 package kwee.templater.main;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import kwee.templater.library.AccountMigrator;
 import kwee.templater.library.CancelledException;
+import kwee.templater.library.ExcelLezer;
 import kwee.templater.library.GenerationListener;
 import kwee.templater.library.GenerationService;
 import kwee.templater.library.MailCheckAndClean;
@@ -48,6 +50,15 @@ public class MainCmd {
     File outDir = new File(outputDirectory);
     FileUtils.checkCreateDirectory(outputDirectory);
 
+    ExcelLezer excelLezer = null;
+    try {
+      excelLezer = new ExcelLezer(excelFile);
+    } catch (IOException e) {
+      LOGGER.log(Level.INFO,
+          "Fout bij openen file: " + excelPad + ", " + e.getMessage());
+      e.printStackTrace();
+    }
+
     if (b_accountConfig) {
       try {
         AccountMigrator mig = new AccountMigrator(excelFile, listener);
@@ -84,7 +95,7 @@ public class MainCmd {
 
         File tmpl = new File(rootdir + File.separator + "templates"
             + File.separator + "Mbsync" + File.separator + "mbsyncPassw.vm");
-        List<File> files = GenerationService.generatePerRow(tmpl, excelFile,
+        List<File> files = GenerationService.generatePerRow(tmpl, excelLezer,
             opts, listener);
         LOGGER.log(Level.INFO, files.toString());
       } catch (Exception e) {
@@ -100,7 +111,7 @@ public class MainCmd {
         PerRowOptions opts = new PerRowOptions(null);
         opts.exposeColumnsAsVariables = true;
         opts.legacyVariableNames = true;
-        GenerationService.generateCombinedPerRow(tmpl, excelFile,
+        GenerationService.generateCombinedPerRow(tmpl, excelLezer,
             new File(outDir, ".mbsyncrc"), opts, listener);
       } catch (Exception e) {
         LOGGER.log(Level.INFO,
@@ -116,7 +127,7 @@ public class MainCmd {
         PerRowOptions opts = new PerRowOptions(null);
         opts.exposeColumnsAsVariables = true;
         opts.legacyVariableNames = true;
-        GenerationService.generateCombinedPerRow(tmpl, excelFile,
+        GenerationService.generateCombinedPerRow(tmpl, excelLezer,
             new File(outDir, "test.mbsyncrc"), opts, listener);
       } catch (Exception e) {
         LOGGER.log(Level.INFO,
@@ -132,7 +143,7 @@ public class MainCmd {
         PerRowOptions opts = new PerRowOptions(null);
         opts.exposeColumnsAsVariables = true;
         opts.legacyVariableNames = true;
-        GenerationService.generateCombinedPerRow(tmpl, excelFile,
+        GenerationService.generateCombinedPerRow(tmpl, excelLezer,
             new File(outDir, "maildirs.sh"), opts, listener);
       } catch (Exception e) {
         LOGGER.log(Level.INFO,
@@ -148,7 +159,7 @@ public class MainCmd {
         PerRowOptions opts = new PerRowOptions(null);
         opts.exposeColumnsAsVariables = true;
         opts.legacyVariableNames = true;
-        GenerationService.generateCombinedPerRow(tmpl, excelFile,
+        GenerationService.generateCombinedPerRow(tmpl, excelLezer,
             new File(outDir, "sasl_passwd"), opts, listener);
       } catch (Exception e) {
         LOGGER.log(Level.INFO,
@@ -164,7 +175,7 @@ public class MainCmd {
         PerRowOptions opts = new PerRowOptions(null);
         opts.exposeColumnsAsVariables = true;
         opts.legacyVariableNames = true;
-        GenerationService.generateCombinedPerRow(tmpl, excelFile,
+        GenerationService.generateCombinedPerRow(tmpl, excelLezer,
             new File(outDir, "sender_relay"), opts, listener);
       } catch (Exception e) {
         LOGGER.log(Level.INFO,

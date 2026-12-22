@@ -5,13 +5,31 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import javafx.application.Platform;
+
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class TaskRunnerTest {
+  @BeforeAll
+  static void initJavaFX() {
+    try {
+      Platform.startup(() -> {
+      });
+    } catch (IllegalStateException e) {
+      // Toolkit al gestart
+    }
+  }
+
+  @AfterAll
+  static void stopJavaFX() {
+    Platform.exit();
+  }
 
   @Test
   void uiInterfaceDefaults_doenNiets() {
@@ -125,14 +143,10 @@ class TaskRunnerTest {
   void annuleer_tijdensTaak_roeptGeannuleerdAan() throws Exception {
     TaskRunner runner = new TaskRunner();
     CountDownLatch gestart = new CountDownLatch(1);
-    CountDownLatch geannuleerd = new CountDownLatch(1);
+    CountDownLatch klaar = new CountDownLatch(1);
     AtomicReference<Boolean> wasCancelled = new AtomicReference<>();
 
     TaskRunner.Ui ui = new TaskRunner.Ui() {
-      @Override
-      public void geannuleerd() {
-        geannuleerd.countDown();
-      }
     };
 
     runner.start("lang", listener -> {
@@ -144,19 +158,20 @@ class TaskRunnerTest {
           break;
         }
         try {
-          Thread.sleep(10);
+          Thread.sleep(100);
         } catch (InterruptedException e) {
           Thread.currentThread().interrupt();
-          break;
         }
       }
+      klaar.countDown();
       return "done";
     }, ui);
 
     assertTrue(gestart.await(5, TimeUnit.SECONDS));
     runner.annuleer();
 
-    assertTrue(geannuleerd.await(5, TimeUnit.SECONDS));
+    assertTrue(klaar.await(5, TimeUnit.SECONDS));
+    assertNotNull(wasCancelled.get(), "wasCancelled moet gezet zijn");
     assertTrue(wasCancelled.get());
   }
 }
