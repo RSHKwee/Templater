@@ -57,6 +57,7 @@ class MailMoverTest {
       throws Exception {
     Account acc = maakAccount();
     File excel = maakDummyExcel();
+    ExcelLezer excelLezer = new ExcelLezer(excel);
 
     Store store = mock(Store.class);
     Folder defaultFolder = mock(Folder.class);
@@ -76,7 +77,8 @@ class MailMoverTest {
     try (MockedStatic<MailStore> ms = mockStatic(MailStore.class)) {
       ms.when(() -> MailStore.getMailStore(any())).thenReturn(store);
 
-      MailMover mover = new MailMover(excel, true, GenerationListener.NONE);
+      MailMover mover = new MailMover(excelLezer, true,
+          GenerationListener.NONE);
       mover.moveMessages(acc, GenerationListener.NONE);
 
       verify(tempFolder).delete(true);
@@ -89,6 +91,7 @@ class MailMoverTest {
       throws Exception {
     Account acc = maakAccount();
     File excel = maakDummyExcel();
+    ExcelLezer excelLezer = new ExcelLezer(excel);
 
     Store store = mock(Store.class);
     Folder defaultFolder = mock(Folder.class);
@@ -114,7 +117,8 @@ class MailMoverTest {
     try (MockedStatic<MailStore> ms = mockStatic(MailStore.class)) {
       ms.when(() -> MailStore.getMailStore(any())).thenReturn(store);
 
-      MailMover mover = new MailMover(excel, true, GenerationListener.NONE);
+      MailMover mover = new MailMover(excelLezer, true,
+          GenerationListener.NONE);
       mover.moveMessages(acc, GenerationListener.NONE);
 
       verify(tempFolder).appendMessages(any(Message[].class));
@@ -130,6 +134,7 @@ class MailMoverTest {
   void moveMessages_moveFalse_verplaatstNiets() throws Exception {
     Account acc = maakAccount();
     File excel = maakDummyExcel();
+    ExcelLezer excelLezer = new ExcelLezer(excel);
 
     Store store = mock(Store.class);
     Folder defaultFolder = mock(Folder.class);
@@ -152,7 +157,8 @@ class MailMoverTest {
     try (MockedStatic<MailStore> ms = mockStatic(MailStore.class)) {
       ms.when(() -> MailStore.getMailStore(any())).thenReturn(store);
 
-      MailMover mover = new MailMover(excel, false, GenerationListener.NONE);
+      MailMover mover = new MailMover(excelLezer, false,
+          GenerationListener.NONE);
       mover.moveMessages(acc, GenerationListener.NONE);
 
       verify(tempFolder, never()).appendMessages(any(Message[].class));
@@ -167,6 +173,7 @@ class MailMoverTest {
       throws Exception {
     Account acc = maakAccount();
     File excel = maakDummyExcel();
+    ExcelLezer excelLezer = new ExcelLezer(excel);
 
     Store store = mock(Store.class);
     Folder defaultFolder = mock(Folder.class);
@@ -186,7 +193,8 @@ class MailMoverTest {
     try (MockedStatic<MailStore> ms = mockStatic(MailStore.class)) {
       ms.when(() -> MailStore.getMailStore(any())).thenReturn(store);
 
-      MailMover mover = new MailMover(excel, true, GenerationListener.NONE);
+      MailMover mover = new MailMover(excelLezer, true,
+          GenerationListener.NONE);
       mover.moveMessages(acc, GenerationListener.NONE);
 
       verify(tempFolder).create(Folder.HOLDS_MESSAGES);

@@ -1,27 +1,47 @@
 package kwee.templater.gui;
 
+import java.io.File;
+
 import javafx.geometry.Insets;
 import javafx.scene.Node;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.control.cell.TextFieldTableCell;
-import javafx.scene.layout.*;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+
 import kwee.templater.library.AppState;
 import kwee.templater.library.ConfigEntry;
 
-import java.io.File;
-
 public class ConfigTab {
-
   private final AppState state;
   private final Stage owner;
   private final Runnable onSave;
   private final Runnable onLoad;
   private final Runnable onTemplatesMapChanged;
 
+  /**
+   * Constructor
+   * 
+   * @param state
+   * @param owner
+   * @param onSave
+   * @param onLoad
+   * @param onTemplatesMapChanged
+   */
   public ConfigTab(AppState state, Stage owner, Runnable onSave,
       Runnable onLoad, Runnable onTemplatesMapChanged) {
     this.state = state;
@@ -40,6 +60,7 @@ public class ConfigTab {
     // Excel-bestand (gedeeld via bindBidirectional)
     TextField excelField = new TextField();
     excelField.textProperty().bindBidirectional(state.excelBestandProperty());
+
     Button excelBtn = new Button("...");
     excelBtn.setId("excelBtn");
     excelBtn.setOnAction(e -> {
@@ -57,6 +78,7 @@ public class ConfigTab {
         state.setExcelBestand(f.getAbsolutePath());
       }
     });
+
     HBox excelBox = new HBox(5, excelField, excelBtn);
     HBox.setHgrow(excelField, Priority.ALWAYS);
 
@@ -65,6 +87,7 @@ public class ConfigTab {
     templateDirField.setId("templateDirField");
     templateDirField.textProperty()
         .bindBidirectional(state.templatesMapProperty());
+
     Button templateBtn = new Button("...");
     templateBtn.setId("templateBtn");
     templateBtn.setOnAction(e -> {
@@ -84,6 +107,7 @@ public class ConfigTab {
         }
       }
     });
+
     HBox templateBox = new HBox(5, templateDirField, templateBtn);
     HBox.setHgrow(templateDirField, Priority.ALWAYS);
 
@@ -91,7 +115,9 @@ public class ConfigTab {
     TextField outputDirField = new TextField();
     outputDirField.setId("outputDirField");
     outputDirField.textProperty().bindBidirectional(state.outputMapProperty());
+
     Button outputBtn = new Button("...");
+    outputBtn.setId("outputBtn");
     outputBtn.setOnAction(e -> {
       DirectoryChooser dc = new DirectoryChooser();
       dc.setTitle("Kies output map");
@@ -106,6 +132,7 @@ public class ConfigTab {
         state.setOutputMap(f.getAbsolutePath());
       }
     });
+
     HBox outputBox = new HBox(5, outputDirField, outputBtn);
     HBox.setHgrow(outputDirField, Priority.ALWAYS);
 

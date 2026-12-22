@@ -23,6 +23,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+
 import kwee.templater.library.AppConfig;
 import kwee.templater.library.AppState;
 import kwee.templater.library.ConfigEntry;
