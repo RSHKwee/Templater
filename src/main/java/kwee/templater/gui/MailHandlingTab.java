@@ -1,6 +1,7 @@
 package kwee.templater.gui;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -27,6 +28,7 @@ import javafx.stage.Stage;
 import kwee.templater.library.AccountMigrator;
 import kwee.templater.library.AppState;
 import kwee.templater.library.ConfigEntry;
+import kwee.templater.library.ExcelLezer;
 import kwee.templater.library.GenerationListener;
 import kwee.templater.library.MailCheckAndClean;
 import kwee.templater.library.MailMover;
@@ -48,6 +50,7 @@ public class MailHandlingTab {
   private Button outputButton;
   private Label excelPath;
   private Button excelButton;
+  private ExcelLezer m_excelLezer;
 
   private Label statusLabel;
   private ProgressBar progressBar;
@@ -72,6 +75,12 @@ public class MailHandlingTab {
     this.owner = owner;
 //    this.onTemplatesMapChanged = onTemplatesMapChanged;
     this.templateList = new ListView<>(state.getRegels());
+    if (!this.state.getExcelBestand().isEmpty()) {
+      try {
+        m_excelLezer = new ExcelLezer(new File(this.state.getExcelBestand()));
+      } catch (IOException e) {
+      }
+    }
   }
 
   public Node bouwInhoud() {
@@ -96,8 +105,12 @@ public class MailHandlingTab {
           "Excel bestanden", "*.xlsx", "*.xls"));
       File selected = fc.showOpenDialog(owner);
       if (selected != null) {
-        state.setExcelBestand(selected.getAbsolutePath()); // →
-                                                           // UserSetting.save()
+        try {
+          m_excelLezer = new ExcelLezer(selected);
+          state.setExcelBestand(selected.getAbsolutePath()); // →
+          // UserSetting.save()
+        } catch (IOException ef) {
+        }
       }
     });
 
@@ -184,10 +197,16 @@ public class MailHandlingTab {
     final File outputRoot = new File(state.getOutputMap(), c_Subdir);
     final String templatesMap = state.getTemplatesMap();
     final List<ConfigEntry> regels = new ArrayList<>(state.getRegels());
+    if (m_excelLezer == null) {
+      try {
+        m_excelLezer = new ExcelLezer(excelFile);
+      } catch (IOException e) {
+      }
+    }
 
     runner.start(buttonTextList.get(nummer), listener -> {
       try {
-        return verwerk(nummer, regels, excelFile, outputRoot, templatesMap,
+        return verwerk(nummer, regels, m_excelLezer, outputRoot, templatesMap,
             listener);
       } catch (Exception e) {
         e.printStackTrace();
@@ -242,9 +261,9 @@ public class MailHandlingTab {
     });
   }
 
-  private String verwerk(int nummer, List<ConfigEntry> regels, File excelFile,
-      File outputRoot, String templatesMap, GenerationListener listener)
-      throws Exception {
+  private String verwerk(int nummer, List<ConfigEntry> regels,
+      ExcelLezer excelFile, File outputRoot, String templatesMap,
+      GenerationListener listener) throws Exception {
     switch (nummer) {
     case 0:
       return verwerkMailSamenvatting(regels, excelFile, outputRoot,
@@ -264,12 +283,12 @@ public class MailHandlingTab {
   }
 
   private String verwerkMailSamenvatting(List<ConfigEntry> regels,
-      File excelFile, File outputRoot, String templatesMap,
+      ExcelLezer excelLezer, File outputRoot, String templatesMap,
       GenerationListener listener, String template) {
     try {
-      new AccountMigrator(excelFile, listener).generateAccountFile(templatesMap,
-          template, outputRoot.getAbsolutePath(), "summary.tree", false,
-          listener);
+      new AccountMigrator(excelLezer, listener).generateAccountFile(
+          templatesMap, template, outputRoot.getAbsolutePath(), "summary.tree",
+          false, listener);
     } catch (Exception e) {
       LOGGER.log(Level.INFO,
           "Fout bij genereren: " + template + ": " + e.getMessage());
@@ -278,9 +297,9 @@ public class MailHandlingTab {
     return "verwerkMailSamenvatting";
   }
 
-  private String verwerkDovecotACLs(List<ConfigEntry> regels, File excelFile,
-      File outputRoot, String templatesMap, GenerationListener listener,
-      String template) {
+  private String verwerkDovecotACLs(List<ConfigEntry> regels,
+      ExcelLezer excelFile, File outputRoot, String templatesMap,
+      GenerationListener listener, String template) {
     try {
 
       new AccountMigrator(excelFile, listener).generateAccountFile(templatesMap,
@@ -295,10 +314,10 @@ public class MailHandlingTab {
   }
 
   private String verwerkMailAccountsCheck(List<ConfigEntry> regels,
-      File excelFile, File outputRoot, String templatesMap,
+      ExcelLezer excelFile, File outputRoot, String templatesMap,
       GenerationListener listener, String template) {
     try {
-      new MailCheckAndClean(excelFile.getAbsolutePath()).checkPorviders();
+      new MailCheckAndClean(excelFile).checkPorviders();
     } catch (Exception e) {
       LOGGER.log(Level.INFO, "Fout bij MailCheckAndClean: " + e.getMessage());
     }
@@ -307,10 +326,10 @@ public class MailHandlingTab {
   }
 
   private String verwerkVerplaatsMailFolders4Accounts(List<ConfigEntry> regels,
-      File excelFile, File outputRoot, String templatesMap,
+      ExcelLezer excelFile, File outputRoot, String templatesMap,
       GenerationListener listener, String template) {
     try {
-      new MailMover(excelFile.getAbsolutePath(), false).checkPorviders();
+      new MailMover(excelFile, false).checkPorviders();
     } catch (Exception e) {
       LOGGER.log(Level.INFO, "Fout bij MailMover: " + e.getMessage());
     }

@@ -136,7 +136,8 @@ public final class DiagnoseAccounts {
     // ---- 4. Wat levert Accounts? ----
     System.out.println("--- Accounts.readAccountsFromExcel() ---");
     try {
-      Accounts acc = new Accounts(excel, GenerationListener.NONE);
+      ExcelLezer lezer = new ExcelLezer(excel);
+      Accounts acc = new Accounts(lezer, GenerationListener.NONE);
       List<Account> accounts = acc.readAccountsFromExcel();
       System.out.println("Aantal accounts: " + accounts.size());
       int leeg = 0;

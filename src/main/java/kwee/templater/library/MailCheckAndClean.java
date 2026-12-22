@@ -23,20 +23,20 @@ public class MailCheckAndClean {
 
   private final List<Account> accounts;
 
-  public MailCheckAndClean(File excelFile) throws IOException {
+  public MailCheckAndClean(ExcelLezer excelFile) throws IOException {
     GenerationListener listener = GenerationListener.NONE;
     this.accounts = new Accounts(excelFile, listener).readAccountsFromExcel();
   }
 
-  public MailCheckAndClean(File excelFile, GenerationListener listener)
+  public MailCheckAndClean(ExcelLezer excelFile, GenerationListener listener)
       throws IOException {
     this.accounts = new Accounts(excelFile, listener).readAccountsFromExcel();
   }
 
   public MailCheckAndClean(String absolutePath) throws IOException {
     GenerationListener listener = GenerationListener.NONE;
-    this.accounts = new Accounts(new File(absolutePath), listener)
-        .readAccountsFromExcel();
+    ExcelLezer excelLezer = new ExcelLezer(absolutePath);
+    this.accounts = new Accounts(excelLezer, listener).readAccountsFromExcel();
   }
 
   public MailCheckAndClean(List<Account> accounts) {

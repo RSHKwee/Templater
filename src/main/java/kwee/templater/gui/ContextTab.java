@@ -1,6 +1,7 @@
 package kwee.templater.gui;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -18,6 +19,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+
+import kwee.logger.MyLogger;
 import kwee.templater.library.AppState;
 import kwee.templater.library.CancelledException;
 import kwee.templater.library.ConfigEntry;
@@ -26,8 +29,10 @@ import kwee.templater.library.GenerationListener;
 import kwee.templater.library.GenerationService;
 import kwee.templater.library.TaskRunner;
 import kwee.templater.library.GenerationService.PerRowOptions;
-import kwee.logger.MyLogger;
 
+/**
+ * Context Tab opbouwen en bedraden.
+ */
 public class ContextTab {
   private static final Logger LOGGER = MyLogger.getLogger();
 
@@ -50,41 +55,64 @@ public class ContextTab {
   private Button cancelButton;
   private ProgressBar progressBar;
 
-  private ExcelLezer m_excelLezer;
+  private ExcelLezer m_excelLezer = null;
 
+  /**
+   * Constructor
+   * 
+   * @param state
+   * @param owner
+   * @param onTemplatesMapChanged
+   */
   public ContextTab(AppState state, Stage owner,
       Runnable onTemplatesMapChanged) {
     this.state = state; // GEEN eigen new AppState() meer
     this.owner = owner;
     this.templateList = new ListView<>(state.getRegels());
+    if (!this.state.getExcelBestand().isEmpty()) {
+      try {
+        m_excelLezer = new ExcelLezer(new File(this.state.getExcelBestand()));
+      } catch (IOException e) {
+      }
+    }
   }
 
   public Node bouwInhoud() {
     checkIn1BestandBox = new CheckBox("In één bestand?");
+    checkIn1BestandBox.setId("checkIn1BestandBox");
     checkIn1BestandBox.setSelected(true);
 
     Label templateLabel = new Label("Template bestand:");
     Button templateButton = new Button("Kies template (.vm/.txt)");
+    templateButton.setId("templateButton");
     templatePath = new Label();
+
     checkLoopJava = new CheckBox("Loop in Java?");
+    checkLoopJava.setId("checkLoopJava");
     checkLoopJava.setSelected(false);
     checkLoopJava.setVisible(true);
 
     Label excelLabel = new Label("Excel databron:");
     Button excelButton = new Button("Kies Excel bestand (.xlsx/.xls)");
+    excelButton.setId("excelButton");
     excelPath = new Label();
 
     outputLabel = new Label();
-    outputButton = new Button("Output bestand");
+    outputButton = new Button("Bestand    : ");
+    outputButton.setId("outputButton");
     outputButton.setDisable(true);
-    outputPathLabel = new Label(" Dir: " + state.getOutputMap());
+    outputPathLabel = new Label("Dirirectory: " + state.getOutputMap());
 
     generateButton = new Button("Genereren");
     generateButton.setDisable(true);
+    generateButton.setId("generateButton");
+
     generateAllButton = new Button("Alles genereren");
+    generateAllButton.setId("generateAllButton");
     generateAllButton.setDisable(true);
 
     cancelButton = new Button("Annuleer");
+    cancelButton.setId("cancelButton");
     cancelButton.setDisable(true);
     cancelButton.setOnAction(e -> runner.annuleer());
 
@@ -96,6 +124,7 @@ public class ContextTab {
     progressBar.setPrefWidth(200);
     HBox statusRow = new HBox(10, statusLabel, progressBar);
 
+    // Button actions
     excelButton.setOnAction(e -> {
       FileChooser fc = new FileChooser();
       String huidig = state.getExcelBestand();
@@ -158,12 +187,13 @@ public class ContextTab {
     updateVelden();
 
     //@formatter:off
+    VBox outputFields = new VBox(15, outputLabel, outputPathLabel);
     VBox content = new VBox(
       15, excelLabel, excelButton, excelPath, templateLabel, 
-       new HBox(15, templateButton, dropDown, checkLoopJava), 
+      new HBox(15, templateButton, dropDown, checkLoopJava), 
       templatePath, new Separator(),
-       new HBox(15, outputButton, outputLabel, outputPathLabel),
-       new HBox(15, generateAllButton, generateButton, checkIn1BestandBox, cancelButton),
+      new HBox(15, outputButton, outputFields),
+      new HBox(15, generateAllButton, generateButton, checkIn1BestandBox, cancelButton),
       statusRow);
     //@formatter:on
 
@@ -171,6 +201,7 @@ public class ContextTab {
     return content;
   }
 
+  // Private functions
   private void updateVelden() {
     String excel = state.getExcelBestand();
     boolean heeftExcel = excel != null && !excel.isBlank();
@@ -182,10 +213,9 @@ public class ContextTab {
 
     String out = state.getOutputFile();
     boolean heeftOut = out != null && !out.isBlank();
-    outputLabel
-        .setText("Output bestand: " + (heeftOut ? out : "(niet gekozen)"));
+    outputLabel.setText("Bestand     : " + (heeftOut ? out : "(niet gekozen)"));
 
-    outputPathLabel.setText(" Dir: " + state.getOutputMap());
+    outputPathLabel.setText("Dirirectory : " + state.getOutputMap());
 
     boolean klaarVoorGenereer = heeftExcel && heeftTmpl;
     generateButton.setDisable(!klaarVoorGenereer);
@@ -388,6 +418,12 @@ public class ContextTab {
     return opts;
   }
 
+  /**
+   * Show allert
+   * 
+   * @param title
+   * @param content
+   */
   private void showAlert(String title, String content) {
     Alert alert = new Alert(Alert.AlertType.ERROR);
     alert.setTitle(title);

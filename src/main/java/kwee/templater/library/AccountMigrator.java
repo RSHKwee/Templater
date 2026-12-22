@@ -39,10 +39,10 @@ public class AccountMigrator {
   private final List<Account> accounts;
 
   public AccountMigrator(String excelPad) throws IOException {
-    this(new File(excelPad), GenerationListener.NONE);
+    this(new ExcelLezer(excelPad), GenerationListener.NONE);
   }
 
-  public AccountMigrator(File excelFile, GenerationListener listener)
+  public AccountMigrator(ExcelLezer excelFile, GenerationListener listener)
       throws IOException {
     Accounts acc = new Accounts(excelFile, listener);
     this.accounts = acc.readAccountsFromExcel();

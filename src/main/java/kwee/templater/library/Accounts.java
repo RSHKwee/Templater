@@ -21,13 +21,18 @@ public class Accounts {
     this.excelData = excelData != null ? excelData : new ArrayList<>();
   }
 
-  public Accounts(String excelPad) throws IOException {
-    this(new File(excelPad), GenerationListener.NONE);
-  }
+  /*
+   * public Accounts(String excelPad) throws IOException { this(new
+   * File(excelPad), GenerationListener.NONE); }
+   * 
+   * public Accounts(File excelFile, GenerationListener listener) throws
+   * IOException { this.excelData = new ExcelLezer(excelFile,
+   * listener).getExcelData(); }
+   */
 
-  public Accounts(File excelFile, GenerationListener listener)
+  public Accounts(ExcelLezer excelLezer, GenerationListener listener)
       throws IOException {
-    this.excelData = new ExcelLezer(excelFile, listener).getExcelData();
+    this.excelData = excelLezer.getExcelData();
   }
 
   public List<Map<String, String>> getExceldata() {

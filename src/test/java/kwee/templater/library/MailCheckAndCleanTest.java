@@ -74,10 +74,11 @@ class MailCheckAndCleanTest {
     stubAlleWrongFolders(store, folder, andere, andere);
 
     File excel = maakDummyExcel();
+    ExcelLezer excelLezer = new ExcelLezer(excel);
     try (MockedStatic<MailStore> ms = mockStatic(MailStore.class)) {
       ms.when(() -> MailStore.getMailStore(any())).thenReturn(store);
 
-      MailCheckAndClean cleaner = new MailCheckAndClean(excel,
+      MailCheckAndClean cleaner = new MailCheckAndClean(excelLezer,
           GenerationListener.NONE);
       cleaner.checkAndCleanFolders(acc, GenerationListener.NONE);
 
@@ -106,10 +107,12 @@ class MailCheckAndCleanTest {
     stubAlleWrongFolders(store, folder, andere, andere);
 
     File excel = maakDummyExcel();
+    ExcelLezer excelLezer = new ExcelLezer(excel);
+
     try (MockedStatic<MailStore> ms = mockStatic(MailStore.class)) {
       ms.when(() -> MailStore.getMailStore(any())).thenReturn(store);
 
-      MailCheckAndClean cleaner = new MailCheckAndClean(excel,
+      MailCheckAndClean cleaner = new MailCheckAndClean(excelLezer,
           GenerationListener.NONE);
       cleaner.checkAndCleanFolders(acc, GenerationListener.NONE);
 
@@ -131,10 +134,12 @@ class MailCheckAndCleanTest {
     stubAlleWrongFolders(store, folder, folder, folder);
 
     File excel = maakDummyExcel();
+    ExcelLezer excelLezer = new ExcelLezer(excel);
+
     try (MockedStatic<MailStore> ms = mockStatic(MailStore.class)) {
       ms.when(() -> MailStore.getMailStore(any())).thenReturn(store);
 
-      MailCheckAndClean cleaner = new MailCheckAndClean(excel,
+      MailCheckAndClean cleaner = new MailCheckAndClean(excelLezer,
           GenerationListener.NONE);
       cleaner.checkAndCleanFolders(acc, GenerationListener.NONE);
 

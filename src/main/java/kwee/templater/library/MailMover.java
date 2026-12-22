@@ -29,11 +29,16 @@ public class MailMover {
   private final boolean move;
 
   public MailMover(String excelPad, boolean move) throws IOException {
-    this(new File(excelPad), move, GenerationListener.NONE);
+    ExcelLezer excelLezer = new ExcelLezer(excelPad);
+    this(excelLezer, move, GenerationListener.NONE);
   }
 
-  public MailMover(File excelFile, boolean move, GenerationListener listener)
-      throws IOException {
+  public MailMover(ExcelLezer excelPad, boolean move) throws IOException {
+    this(excelPad, move, GenerationListener.NONE);
+  }
+
+  public MailMover(ExcelLezer excelFile, boolean move,
+      GenerationListener listener) throws IOException {
     this.accounts = new Accounts(excelFile, listener).readAccountsFromExcel();
     this.move = move;
   }

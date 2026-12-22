@@ -7,13 +7,11 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import kwee.templater.library.AccountMigrator;
-import kwee.templater.library.CancelledException;
 import kwee.templater.library.ExcelLezer;
 import kwee.templater.library.GenerationListener;
 import kwee.templater.library.GenerationService;
 import kwee.templater.library.MailCheckAndClean;
 import kwee.templater.library.MailMover;
-import kwee.templater.library.GenerationService.CombinedMode;
 import kwee.templater.library.GenerationService.PerRowOptions;
 import kwee.library.FileUtils;
 import kwee.logger.MyLogger;
@@ -31,7 +29,6 @@ public class MainCmd {
         + String.join(File.separator, ".", "output_new_0712");
 
     String dataXlsx = "GetmailData.xlsx";
-    String templateNaam;
 
     boolean b_accountConfig = true;
     boolean b_aclConfig = true;
@@ -61,7 +58,8 @@ public class MainCmd {
 
     if (b_accountConfig) {
       try {
-        AccountMigrator mig = new AccountMigrator(excelFile, listener);
+        excelLezer = new ExcelLezer(excelFile);
+        AccountMigrator mig = new AccountMigrator(excelLezer, listener);
         mig.generateAccountFile(templDir, "imap-folder-tree.vm",
             outputDirectory, "summary.tree", false, listener);
       } catch (Exception e) {
@@ -73,7 +71,8 @@ public class MainCmd {
 
     if (b_aclConfig) {
       try {
-        AccountMigrator mig = new AccountMigrator(excelFile, listener);
+        excelLezer = new ExcelLezer(excelFile);
+        AccountMigrator mig = new AccountMigrator(excelLezer, listener);
         mig.generateAccountFile(templDir, "acl_dovecot.vm", outputDirectory,
             "doveAdmAcl.sh", true, listener);
       } catch (Exception e) {
