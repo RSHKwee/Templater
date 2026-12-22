@@ -98,7 +98,7 @@ public class ContextTab {
     excelPath = new Label();
 
     outputLabel = new Label();
-    outputButton = new Button("Bestand    : ");
+    outputButton = new Button("Uitvoer bestand");
     outputButton.setId("outputButton");
     outputButton.setDisable(true);
     outputPathLabel = new Label("Dirirectory: " + state.getOutputMap());
@@ -205,8 +205,16 @@ public class ContextTab {
   private void updateVelden() {
     String excel = state.getExcelBestand();
     boolean heeftExcel = excel != null && !excel.isBlank();
-    excelPath.setText(heeftExcel ? excel : "Geen bestand gekozen");
-
+    if (heeftExcel) {
+      try {
+        m_excelLezer = new ExcelLezer(excel);
+        excelPath.setText(excel);
+      } catch (IOException e) {
+        excelPath.setText("Geen/ongeldig bestand gekozen");
+      }
+    } else {
+      excelPath.setText("Geen bestand gekozen");
+    }
     String tmpl = state.getTemplateFile();
     boolean heeftTmpl = tmpl != null && !tmpl.isBlank();
     templatePath.setText(heeftTmpl ? tmpl : "Geen bestand gekozen");
