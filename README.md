@@ -1,6 +1,2 @@
-# GetmailConfig
-Genereren configuraties voor Getmail6
-
-Dat was de bedoeling.....
-
-Is nu ondersteuning voor inrichten Dovecot, Mbsync, Fdm, Roundcube
+# Templater
+Genereren configuraties met behulp van Apache Velocity en Excel sheets als input.
