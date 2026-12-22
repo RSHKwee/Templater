@@ -5,6 +5,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import kwee.templater.library.CancelledException;
+import kwee.templater.library.ExcelLezer;
 import kwee.templater.library.GenerationListener;
 import kwee.templater.library.GenerationService;
 import kwee.logger.MyLogger;
@@ -51,7 +52,8 @@ public final class CliRunner {
       LOGGER.log(Level.INFO, "   Excel   : " + opts.excel.getAbsolutePath());
       LOGGER.log(Level.INFO, "   Output  : " + opts.output.getAbsolutePath());
 
-      String result = GenerationService.generate(opts.template, opts.excel,
+      ExcelLezer excelLezer = new ExcelLezer(opts.excel);
+      String result = GenerationService.generate(opts.template, excelLezer,
           opts.output, listener);
 
       LOGGER.log(Level.INFO, "✅ Opgeslagen: " + opts.output.getAbsolutePath());

@@ -41,6 +41,7 @@ public class ConfigTab {
     TextField excelField = new TextField();
     excelField.textProperty().bindBidirectional(state.excelBestandProperty());
     Button excelBtn = new Button("...");
+    excelBtn.setId("excelBtn");
     excelBtn.setOnAction(e -> {
       FileChooser fc = new FileChooser();
       if (!state.getExcelBestand().isBlank()) {
@@ -61,9 +62,11 @@ public class ConfigTab {
 
     // Templates-map (al bindBidirectional)
     TextField templateDirField = new TextField();
+    templateDirField.setId("templateDirField");
     templateDirField.textProperty()
         .bindBidirectional(state.templatesMapProperty());
     Button templateBtn = new Button("...");
+    templateBtn.setId("templateBtn");
     templateBtn.setOnAction(e -> {
       DirectoryChooser dc = new DirectoryChooser();
       dc.setTitle("Kies templates map");
@@ -86,6 +89,7 @@ public class ConfigTab {
 
     // Output-map (gedeeld)
     TextField outputDirField = new TextField();
+    outputDirField.setId("outputDirField");
     outputDirField.textProperty().bindBidirectional(state.outputMapProperty());
     Button outputBtn = new Button("...");
     outputBtn.setOnAction(e -> {
@@ -125,6 +129,7 @@ public class ConfigTab {
 
     TableColumn<ConfigEntry, String> templateCol = new TableColumn<>(
         "Velocity template");
+    templateCol.setId("templateCol");
     templateCol.setCellValueFactory(c -> c.getValue().templateProperty());
     templateCol.setCellFactory(col -> new TemplateCell(state::getTemplatesMap));
     templateCol
@@ -133,6 +138,7 @@ public class ConfigTab {
 
     TableColumn<ConfigEntry, String> outputCol = new TableColumn<>(
         "Output bestand");
+    outputCol.setId("outputCol");
     outputCol.setCellValueFactory(c -> c.getValue().outputProperty());
     outputCol.setCellFactory(TextFieldTableCell.forTableColumn());
     outputCol
@@ -141,6 +147,7 @@ public class ConfigTab {
 
     TableColumn<ConfigEntry, Boolean> singleCol1Bestand = new TableColumn<>(
         "Eén bestand");
+    singleCol1Bestand.setId("singleCol1Bestand");
     singleCol1Bestand
         .setCellValueFactory(c -> c.getValue().eenBestandProperty());
     singleCol1Bestand
@@ -150,6 +157,7 @@ public class ConfigTab {
 
     TableColumn<ConfigEntry, Boolean> singleColInJava = new TableColumn<>(
         "Java loop");
+    singleColInJava.setId("singleColInJava");
     singleColInJava.setCellValueFactory(c -> c.getValue().loopInJavaProperty());
     singleColInJava
         .setCellFactory(CheckBoxTableCell.forTableColumn(singleColInJava));
@@ -172,16 +180,21 @@ public class ConfigTab {
         });
 
     Button addBtn = new Button("+ Rij toevoegen");
+    addBtn.setId("addBtn");
     addBtn.setOnAction(
         e -> state.getRegels().add(new ConfigEntry("", "", true, false)));
+
     Button removeBtn = new Button("- Rij verwijderen");
+    removeBtn.setId("removeBtn");
     removeBtn.setOnAction(e -> {
       ConfigEntry sel = table.getSelectionModel().getSelectedItem();
       if (sel != null) {
         state.getRegels().remove(sel);
       }
     });
+
     Button defaultOutputBtn = new Button("Output automatisch invullen");
+    defaultOutputBtn.setId("defaultOutputBtn");
     defaultOutputBtn.setOnAction(e -> {
       for (ConfigEntry ce : state.getRegels()) {
         if (ce.getOutput() == null || ce.getOutput().isBlank()) {
@@ -189,7 +202,9 @@ public class ConfigTab {
         }
       }
     });
+
     Button herlaadBtn = new Button("Templates herladen");
+    herlaadBtn.setId("herlaadBtn");
     herlaadBtn.setTooltip(new Tooltip(
         "Leest de templates-map opnieuw in (incl. submappen) en voegt nieuwe templates toe."));
     herlaadBtn.setOnAction(e -> {
@@ -204,14 +219,18 @@ public class ConfigTab {
         "Bij 'Templates herladen': regels verwijderen waarvan het template-bestand niet meer bestaat."));
     verwijderOntbrekendBox.selectedProperty()
         .bindBidirectional(state.verwijderOntbrekendeTemplatesProperty());
+    verwijderOntbrekendBox.setId("verwijderOntbrekendBox");
 
     Button saveBtn = new Button("Configuratie opslaan...");
+    saveBtn.setId("saveBtn");
     saveBtn.setOnAction(e -> {
       if (onSave != null) {
         onSave.run();
       }
     });
+
     Button loadBtn = new Button("Configuratie laden...");
+    loadBtn.setId("loadBtn");
     loadBtn.setOnAction(e -> {
       if (onLoad != null) {
         onLoad.run();
@@ -234,6 +253,11 @@ public class ConfigTab {
     return root;
   }
 
+  /**
+   * Hulp method
+   * 
+   * @param ce Configuration entry
+   */
   private void koppelAutoOutput(ConfigEntry ce) {
     ce.templateProperty().addListener((obs, oud, nieuw) -> {
       if ((ce.getOutput() == null || ce.getOutput().isBlank()) && nieuw != null
