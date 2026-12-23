@@ -10,9 +10,10 @@ import kwee.templater.library.GenerationListener;
 import kwee.templater.library.GenerationService;
 import kwee.logger.MyLogger;
 
-/** CLI-entrypoint: parse argumenten en roep {@link GenerationService} aan. */
+/**
+ * CLI-entrypoint: parse argumenten en roep {@link GenerationService} aan.
+ */
 public final class CliRunner {
-
   private static final Logger LOGGER = MyLogger.getLogger();
 
   private CliRunner() {
@@ -27,7 +28,7 @@ public final class CliRunner {
 
       @Override
       public void progress(long done, long total) {
-        // CLI: geen progressbar
+        // CLI: no progress bar
       }
 
       @Override

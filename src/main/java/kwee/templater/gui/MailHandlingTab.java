@@ -52,9 +52,9 @@ public class MailHandlingTab {
   private Button excelButton;
   private ExcelLezer m_excelLezer;
 
-  private Label statusLabel;
-  private ProgressBar progressBar;
+//  private Label statusLabel;
   private Button cancelButton;
+//  private ProgressBar progressBar;
 
   //@formatter:off
   private final List<String> buttonTextList = new ArrayList<>(List.of(
@@ -67,6 +67,17 @@ public class MailHandlingTab {
       "acl_dovecot.vm",
       "NoTemplate",
       "NoTemplate"));
+  private  List<Label> statusLabelList = new ArrayList<>(List.of(
+      new Label(), 
+      new Label(), 
+      new Label(),
+      new Label()));    
+  private List<ProgressBar> progressBarList = new ArrayList<>(List.of(
+      new ProgressBar(), 
+      new ProgressBar(), 
+      new ProgressBar(),
+      new ProgressBar()));
+  
   //@formatter:on
 
   public MailHandlingTab(AppState state, Stage owner,
@@ -145,6 +156,32 @@ public class MailHandlingTab {
       buttonGrid.getColumnConstraints().add(cc);
     }
 
+    statusLabelList.forEach(sl -> {
+      sl.setText("Gereed.");
+      sl.setMaxWidth(Double.MAX_VALUE);
+      HBox.setHgrow(sl, Priority.ALWAYS);
+    });
+    progressBarList.forEach(ba -> {
+      ba.setPrefWidth(200);
+      ba.setVisible(false);
+    });
+
+    List<HBox> statusHRowlList = new ArrayList<HBox>();
+    for (int i = 0; i < statusLabelList.size(); i++) {
+      statusLabelList.get(i).setText(buttonTextList.get(i) + " ");
+      HBox statRow = new HBox(10, statusLabelList.get(i),
+          progressBarList.get(i));
+      statusHRowlList.add(statRow);
+    }
+    VBox statusVRows = new VBox(10);
+    statusVRows.getChildren().setAll(statusHRowlList);
+
+    cancelButton = new Button("Annuleer");
+    cancelButton.setDisable(true);
+    cancelButton.setOnAction(e -> runner.annuleer());
+
+    /*
+ * @formatter:off
     statusLabel = new Label("Gereed.");
     statusLabel.setMaxWidth(Double.MAX_VALUE);
     HBox.setHgrow(statusLabel, Priority.ALWAYS);
@@ -154,8 +191,10 @@ public class MailHandlingTab {
     cancelButton.setDisable(true);
     cancelButton.setOnAction(e -> runner.annuleer());
     HBox statusRow = new HBox(10, statusLabel, progressBar, cancelButton);
-
     VBox root = new VBox(10, inputPane, buttonGrid, statusRow);
+   @formatter:on
+ */
+    VBox root = new VBox(10, inputPane, buttonGrid, statusVRows, cancelButton);
     root.setPadding(new Insets(10));
     return root;
   }
@@ -215,8 +254,10 @@ public class MailHandlingTab {
     }, new TaskRunner.Ui() {
       @Override
       public void start() {
-        statusLabel.setText("Verwerking " + nummer + " gestart...");
-        progressBar.setProgress(0);
+        statusLabelList.get(nummer).setText(
+            "Verwerking " + buttonTextList.get(nummer) + " gestart...");
+        progressBarList.get(nummer).setVisible(true);
+        progressBarList.get(nummer).setProgress(0);
         cancelButton.setDisable(false);
         zetKnoppenDisabled(true);
       }
@@ -224,39 +265,48 @@ public class MailHandlingTab {
       @Override
       public void status(String message) {
         if (message != null) {
-          statusLabel.setText(message);
+          statusLabelList.get(nummer)
+              .setText(buttonTextList.get(nummer) + " " + message);
         }
       }
 
       @Override
       public void progress(long done, long total) {
-        progressBar.setProgress(total > 0 ? (double) done / total
-            : ProgressBar.INDETERMINATE_PROGRESS);
+        progressBarList.get(nummer)
+            .setProgress(total > 0 ? (double) done / total
+                : ProgressBar.INDETERMINATE_PROGRESS);
       }
 
       @Override
       public void klaar(String resultaat) {
-        statusLabel.setText("Verwerking " + nummer + " gereed.");
-        progressBar.setProgress(1.0);
+        statusLabelList.get(nummer)
+            .setText("Verwerking " + buttonTextList.get(nummer) + " gereed.");
+        progressBarList.get(nummer).setProgress(1.0);
+        progressBarList.get(nummer).setVisible(false);
         LOGGER.log(Level.INFO, resultaat);
       }
 
       @Override
       public void fout(Throwable ex) {
-        statusLabel.setText("Verwerking " + nummer + " mislukt.");
+        statusLabelList.get(nummer)
+            .setText("Verwerking " + buttonTextList.get(nummer) + " mislukt.");
         LOGGER.log(Level.SEVERE, "Verwerking mislukt", ex);
       }
 
       @Override
       public void geannuleerd() {
-        statusLabel.setText("Verwerking " + nummer + " geannuleerd.");
-        progressBar.setProgress(0);
+        statusLabelList.get(nummer).setText(
+            "Verwerking " + buttonTextList.get(nummer) + " geannuleerd.");
+        progressBarList.get(nummer).setVisible(false);
+        progressBarList.get(nummer).setProgress(0);
       }
 
       @Override
       public void finish() {
         cancelButton.setDisable(true);
         zetKnoppenDisabled(false);
+        progressBarList.get(nummer).setVisible(false);
+        progressBarList.get(nummer).setProgress(0);
       }
     });
   }

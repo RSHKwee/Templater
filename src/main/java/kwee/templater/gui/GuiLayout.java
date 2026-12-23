@@ -89,10 +89,11 @@ public class GuiLayout extends Application {
     m_Logdir = m_param.get_LogDir();
     m_toDisk = m_param.is_toDisk();
 
-    // Eén gedeelde state, geïnjecteerd in alle tabs:
+    // One joint state, injected in all tabs:
     AppState state = new AppState(m_param);
     this.state = state; // veld: private AppState state;
 
+    // Define Logging area
     logArea = new TextArea();
     logArea.setEditable(false);
     logArea.setPrefHeight(300);
@@ -108,6 +109,7 @@ public class GuiLayout extends Application {
       log("⚠️ Logger setup mislukt: " + e1.getMessage());
     }
 
+    // Define tabs
     mailHandlingTab = new MailHandlingTab(state, stage, onTemplatesMapChanged);
 
     ConfigTab configTab = new ConfigTab(state, stage, onSave, onLoad,
@@ -159,6 +161,10 @@ public class GuiLayout extends Application {
     stage.show();
   }
 
+  /**
+   * 
+   * @return
+   */
   private HBox bouwStatusBar() {
     HBox statusBar = new HBox(statusLabel);
     statusBar.setPadding(new Insets(5, 10, 5, 10));
